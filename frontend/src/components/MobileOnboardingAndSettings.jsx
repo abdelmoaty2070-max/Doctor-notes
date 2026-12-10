@@ -198,191 +198,39 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
           </div>
         </div>
       ) : (
-        <div className="relative z-10 my-auto py-3 max-w-md mx-auto w-full">
-          <div className="w-12 h-12 rounded-2xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center mb-4">
-            <Lock className="w-6 h-6" />
+        <div className="relative z-10 my-auto py-6 max-w-md mx-auto w-full text-center">
+          <div className="w-16 h-16 rounded-3xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center mx-auto mb-6 shadow-sm">
+            <Lock className="w-8 h-8" />
           </div>
 
-          <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">
-            {authMode === 'register'
-              ? isAr
-                ? 'إنشاء حساب طبيب جديد'
-                : 'Create Clinician Account'
-              : isAr
-              ? 'تسجيل الدخول لحسابك'
-              : 'Sign in to your account'}
+          <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
+            {isAr ? 'دخول سريع وآمن للعيادة' : 'Sign in quickly and securely'}
           </h1>
-          <p className="text-xs text-slate-500 mt-1 mb-4">
+          <p className="text-sm text-slate-500 mt-3 mb-8 leading-relaxed px-2">
             {isAr
-              ? 'يُربط الحساب تلقائياً بجهازك الحالي فقط لمنع مشاركة الحسابات ولن تظهر شاشات البداية مجدداً.'
-              : 'Your account binds automatically to this device for security and stays signed in.'}
+              ? 'سجّل دخولك بلمسة واحدة بحساب Google لربط هاتفك بلابتوب العيادة والبدء فوراً.'
+              : 'Sign in with one tap using Google to sync your phone and clinic laptop.'}
           </p>
 
-          {/* Official Continue with Google Button */}
           <button
             type="button"
             onClick={startGoogleOAuthLogin}
-            className="w-full mb-3 py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-2.5 shadow-2xs transition cursor-pointer"
+            className="w-full py-4 px-6 rounded-2xl bg-white hover:bg-[#FAF5F2] active:scale-[0.98] border-2 border-[#DFC9BF] hover:border-[#6E2B35] text-slate-900 font-extrabold text-base flex items-center justify-center gap-3.5 shadow-xl shadow-[#6E2B35]/10 transition cursor-pointer"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
+            <svg className="w-6 h-6 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
               <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
             </svg>
-            <span>{isAr ? 'المتابعة بحساب Google (الأسرع)' : 'Continue with Google'}</span>
+            <span>{isAr ? 'المتابعة بحساب Google' : 'Continue with Google'}</span>
           </button>
 
-          {/* Toggle Register / Login */}
-          <div className="grid grid-cols-2 bg-[#EFE7E1] p-1 rounded-xl mb-4 text-xs font-extrabold">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('register')
-                setError('')
-              }}
-              className={`py-2 rounded-lg transition cursor-pointer ${
-                authMode === 'register' ? 'bg-[#6E2B35] text-white shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              {isAr ? 'حساب جديد' : 'Register'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('login')
-                setError('')
-              }}
-              className={`py-2 rounded-lg transition cursor-pointer ${
-                authMode === 'login' ? 'bg-[#6E2B35] text-white shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              {isAr ? 'تسجيل الدخول' : 'Sign In'}
-            </button>
-          </div>
-
-          <div className="space-y-3 bg-white p-4 rounded-2xl border border-[#DFC9BF]/80 shadow-2xs">
-            {authMode === 'register' && (
-              <>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    {isAr ? 'اسم الطبيب بالكامل *' : 'Full Name *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={doctorName}
-                    onChange={(e) => setDoctorName(e.target.value)}
-                    placeholder={isAr ? 'مثال: د. أحمد محمد' : 'e.g. Dr. Ahmed Mohamed'}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#6E2B35]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      {isAr ? 'رقم الهاتف / واتساب *' : 'Phone / WhatsApp *'}
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      dir="ltr"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+2010..."
-                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono font-bold outline-none focus:border-[#6E2B35]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      {isAr ? 'التخصص الطبي *' : 'Specialty *'}
-                    </label>
-                    <select
-                      value={specialty}
-                      onChange={(e) => setSpecialty(e.target.value)}
-                      className="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none"
-                    >
-                      {SPECIALTIES.map((s, i) => (
-                        <option key={i} value={s[lang]}>
-                          {s[lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    {isAr ? 'اسم العيادة أو المستشفى *' : 'Clinic / Hospital *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={clinicName}
-                    onChange={(e) => setClinicName(e.target.value)}
-                    placeholder={isAr ? 'مثال: عيادة الرعاية الذكية' : 'Smart Care Clinic'}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-[#6E2B35]"
-                  />
-                </div>
-              </>
-            )}
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                {isAr ? 'البريد الإلكتروني *' : 'Email Address *'}
-              </label>
-              <input
-                type="email"
-                required
-                dir="ltr"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="doctor@clinic.com"
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono outline-none focus:border-[#6E2B35]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                {isAr ? 'كلمة المرور *' : 'Password *'}
-              </label>
-              <input
-                type="password"
-                required
-                minLength={4}
-                dir="ltr"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••"
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-[#6E2B35]"
-              />
-            </div>
-
-            {error && (
-              <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleAuthSubmit}
-              className="w-full py-3.5 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-sm shadow-md transition cursor-pointer disabled:opacity-60"
-            >
-              {loading
-                ? isAr
-                  ? 'جاري التحقق وربط الجهاز...'
-                  : 'Verifying device...'
-                : authMode === 'register'
-                ? isAr
-                  ? 'إتمام التسجيل وربط الجهاز'
-                  : 'Complete Registration'
-                : isAr
-                ? 'دخول آمن'
-                : 'Sign In'}
-            </button>
-          </div>
+          <p className="text-[11px] text-slate-400 mt-6">
+            {isAr
+              ? 'حساب واحد موثّق • مزامنة فورية • خصوصية طبية كاملة'
+              : 'Verified single account • Instant sync • Zero-PII privacy'}
+          </p>
         </div>
       )}
 
