@@ -16,7 +16,7 @@ import {
   TEAM_SIZES,
 } from '../data/clinicalCatalog'
 
-export default function OnboardingFlow({ lang, onToggleLang, onComplete }) {
+export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPreviewMobile }) {
   const isAr = lang === 'ar'
   const [step, setStep] = useState(1)
   const [firstName, setFirstName] = useState(isAr ? 'د. السيد' : 'Dr. El-Sayed')
@@ -87,7 +87,16 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          {onPreviewMobile && (
+            <button
+              type="button"
+              onClick={onPreviewMobile}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer"
+            >
+              <span>📱 {isAr ? 'واجهة الجوال' : 'Mobile App'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={finishOnboarding}

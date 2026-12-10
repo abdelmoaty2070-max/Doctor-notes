@@ -1,16 +1,17 @@
 {
-  "name": "Doctor Notes - التوثيق الطبي الذكي",
+  "name": "Doctor Notes Pro — التوثيق الطبي الذكي",
   "short_name": "Doctor Notes",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0284c7",
+  "background_color": "#F4F8FB",
+  "theme_color": "#0369A1",
   "orientation": "portrait",
   "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

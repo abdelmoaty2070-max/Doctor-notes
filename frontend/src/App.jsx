@@ -10,19 +10,32 @@ import {
   LogOut,
   MicVocal,
   Blocks,
+  Smartphone,
+  Monitor,
 } from 'lucide-react'
 import OnboardingFlow from './components/OnboardingFlow'
 import ScribeWorkspace from './components/ScribeWorkspace'
 import EvidenceView from './components/EvidenceView'
 import { TemplatesView, PatientsView, TasksView } from './components/DirectoryViews'
 import { DictateView, SettingsIntegrationsModal } from './components/DictateAndIntegrations'
+import { MobileWalkthrough, MobileSettingsScreen } from './components/MobileOnboardingAndSettings'
+import MobileClinicalApp from './components/MobileClinicalApp'
 import { DEFAULT_TEMPLATES, UI_TEXT } from './data/clinicalCatalog'
 
 export default function App() {
   const [lang, setLang] = useState('ar')
   const [doctor, setDoctor] = useState(null)
-  const [activeNav, setActiveNav] = useState('scribe') // scribe | evidence | tasks | patients | templates | dictate
-  const [settingsModalTab, setSettingsModalTab] = useState(null) // null | 'emr' | 'privacy'
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  )
+  // Allow desktop user/investor to also preview the sleek Android layout in a centered phone frame!
+  const [mobilePreviewOnDesktop, setMobilePreviewOnDesktop] = useState(false)
+  const [showMobileSettings, setShowMobileSettings] = useState(false)
+  const [keepAwake, setKeepAwake] = useState(true)
+  const [defaultDialect, setDefaultDialect] = useState('المصرية')
+
+  const [activeNav, setActiveNav] = useState('scribe')
+  const [settingsModalTab, setSettingsModalTab] = useState(null)
   const [sessions, setSessions] = useState([])
   const [patients, setPatients] = useState([])
   const [templates, setTemplates] = useState(DEFAULT_TEMPLATES)
@@ -44,6 +57,12 @@ export default function App() {
   ])
 
   useEffect(() => {
+    const onResize = () => setIsMobileViewport(window.innerWidth < 768)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  useEffect(() => {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
     document.documentElement.lang = lang
   }, [lang])
@@ -62,28 +81,6 @@ export default function App() {
   }, [doctor])
 
   const toggleLang = () => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))
-
-  if (!doctor) {
-    return (
-      <OnboardingFlow
-        lang={lang}
-        onToggleLang={toggleLang}
-        onComplete={(docProfile) => setDoctor(docProfile)}
-      />
-    )
-  }
-
-  const t = UI_TEXT[lang]
-  const avatarChar = (doctor.name || 'D').replace(/^د\.\s*|^Dr\.\s*/i, '').trim().charAt(0) || 'D'
-
-  const navItems = [
-    { id: 'scribe', label: t.navScribe, icon: AudioLines },
-    { id: 'evidence', label: t.navEvidence, icon: BookOpen },
-    { id: 'tasks', label: t.navTasks, icon: CheckSquare, badge: tasks.filter((x) => !x.done).length },
-    { id: 'patients', label: t.navPatients, icon: Users },
-    { id: 'templates', label: t.navTemplates, icon: LayoutTemplate },
-    { id: 'dictate', label: lang === 'ar' ? 'إملاء' : 'Dictate', icon: MicVocal },
-  ]
 
   const handleSessionSaved = (savedSession) => {
     setSessions((prev) => [savedSession, ...prev])
@@ -126,16 +123,141 @@ export default function App() {
         return
       }
     } catch {
-      // fallback local state
+      // fallback
     }
     setPatients((prev) => [{ id: Date.now(), ...pData }, ...prev])
   }
 
+  const useMobileExperience = isMobileViewport || mobilePreviewOnDesktop
+
+  // 1. ONBOARDING PHASE (Mobile 4-Slide Walkthrough on phones, Split-Screen Live Badge on desktop)
+  if (!doctor) {
+    if (useMobileExperience) {
+      return (
+        <div className={mobilePreviewOnDesktop ? 'min-h-screen bg-slate-900 py-6 flex flex-col items-center justify-center' : ''}>
+          {mobilePreviewOnDesktop && (
+            <button
+              type="button"
+              onClick={() => setMobilePreviewOnDesktop(false)}
+              className="mb-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              <span>{lang === 'ar' ? 'العودة لعرض سطح المكتب' : 'Back to Desktop View'}</span>
+            </button>
+          )}
+          <div className={mobilePreviewOnDesktop ? 'w-[390px] max-h-[820px] rounded-[2.5rem] border-[8px] border-slate-800 overflow-y-auto shadow-2xl bg-[#F7FAFC]' : ''}>
+            <MobileWalkthrough
+              lang={lang}
+              onToggleLang={toggleLang}
+              onFinish={(profile) => setDoctor(profile)}
+            />
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <OnboardingFlow
+        lang={lang}
+        onToggleLang={toggleLang}
+        onComplete={(docProfile) => setDoctor(docProfile)}
+        onPreviewMobile={() => setMobilePreviewOnDesktop(true)}
+      />
+    )
+  }
+
+  // 2. NATIVE ANDROID / MOBILE EXPERIENCE (Matches the 22 Heidi Android Screenshots!)
+  if (useMobileExperience) {
+    const mobileTree = showMobileSettings ? (
+      <MobileSettingsScreen
+        doctor={doctor}
+        lang={lang}
+        onToggleLang={toggleLang}
+        keepAwake={keepAwake}
+        setKeepAwake={setKeepAwake}
+        defaultDialect={defaultDialect}
+        setDefaultDialect={setDefaultDialect}
+        defaultTemplateTitle={lang === 'ar' ? templates[0].titleAr : templates[0].titleEn}
+        onOpenPrivacy={() => setSettingsModalTab('privacy')}
+        onLogout={() => {
+          setShowMobileSettings(false)
+          setDoctor(null)
+        }}
+        onBack={() => setShowMobileSettings(false)}
+      />
+    ) : (
+      <MobileClinicalApp
+        doctor={doctor}
+        lang={lang}
+        sessions={sessions}
+        onSessionSaved={handleSessionSaved}
+        onTasksExtracted={handleTasksExtracted}
+        templates={templates}
+        evidenceComponent={<EvidenceView doctor={doctor} lang={lang} />}
+        keepAwake={keepAwake}
+        defaultDialect={defaultDialect}
+        onOpenSettings={() => setShowMobileSettings(true)}
+        onOpenPrivacy={() => setSettingsModalTab('privacy')}
+      />
+    )
+
+    return (
+      <div className={mobilePreviewOnDesktop ? 'min-h-screen bg-slate-900 py-5 flex flex-col items-center justify-center' : ''}>
+        {mobilePreviewOnDesktop && (
+          <div className="mb-3 flex items-center gap-3">
+            <span className="text-xs font-bold text-sky-300">
+              {lang === 'ar' ? 'معاينة تطبيق الأندرويد / الجوال' : 'Android Mobile App Preview'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobilePreviewOnDesktop(false)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-xs font-extrabold cursor-pointer shadow-sm"
+            >
+              <Monitor className="w-3.5 h-3.5 text-[#0369A1]" />
+              <span>{lang === 'ar' ? 'عرض سطح المكتب الكامل' : 'Full Desktop Workspace'}</span>
+            </button>
+          </div>
+        )}
+
+        <div
+          className={
+            mobilePreviewOnDesktop
+              ? 'w-[395px] h-[810px] rounded-[2.6rem] border-[10px] border-slate-800 overflow-y-auto shadow-2xl bg-[#F4F8FB] relative [transform:translateZ(0)]'
+              : ''
+          }
+        >
+          {mobileTree}
+        </div>
+
+        {settingsModalTab && (
+          <SettingsIntegrationsModal
+            doctor={doctor}
+            lang={lang}
+            initialTab={settingsModalTab}
+            onClose={() => setSettingsModalTab(null)}
+          />
+        )}
+      </div>
+    )
+  }
+
+  // 3. DESKTOP MULTI-PANE WORKSPACE
+  const t = UI_TEXT[lang]
+  const avatarChar = (doctor.name || 'D').replace(/^د\.\s*|^Dr\.\s*/i, '').trim().charAt(0) || 'D'
+
+  const navItems = [
+    { id: 'scribe', label: t.navScribe, icon: AudioLines },
+    { id: 'evidence', label: t.navEvidence, icon: BookOpen },
+    { id: 'tasks', label: t.navTasks, icon: CheckSquare, badge: tasks.filter((x) => !x.done).length },
+    { id: 'patients', label: t.navPatients, icon: Users },
+    { id: 'templates', label: t.navTemplates, icon: LayoutTemplate },
+    { id: 'dictate', label: lang === 'ar' ? 'إملاء' : 'Dictate', icon: MicVocal },
+  ]
+
   return (
     <div className="h-screen bg-[#F4F8FB] flex flex-col md:flex-row overflow-hidden">
-      {/* Column 1: Heidi-inspired Slim Icon Rail (Deep Sky Blue Active Theme) */}
+      {/* Column 1: Slim Icon Rail */}
       <nav className="no-print w-full md:w-20 bg-[#EEF5FA] border-b md:border-b-0 md:border-e border-sky-200/60 px-3 py-3 flex md:flex-col items-center justify-between gap-2 shrink-0">
-        {/* Top Doctor Avatar + Quick New Session (+) */}
         <div className="flex md:flex-col items-center gap-2.5">
           <div
             title={`${doctor.name} — ${doctor.clinic}`}
@@ -157,7 +279,6 @@ export default function App() {
           </button>
         </div>
 
-        {/* Center 5 Primary Clinical Modules */}
         <div className="flex md:flex-col items-center gap-1.5 overflow-x-auto">
           {navItems.map((item) => {
             const Icon = item.icon
@@ -189,8 +310,17 @@ export default function App() {
           })}
         </div>
 
-        {/* Bottom Controls: EMR Integrations + Instant AR/EN Switcher + Logout */}
+        {/* Bottom Controls: Android App Simulator Toggle + EMR Integrations + Language + Logout */}
         <div className="flex md:flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMobilePreviewOnDesktop(true)}
+            title={lang === 'ar' ? 'معاينة شكل تطبيق الأندرويد / الجوال' : 'Preview Android Mobile App'}
+            className="p-2 rounded-xl bg-white hover:bg-sky-50 text-[#0369A1] border border-sky-200 transition cursor-pointer shadow-2xs"
+          >
+            <Smartphone className="w-4 h-4" />
+          </button>
+
           <button
             type="button"
             onClick={() => setSettingsModalTab('emr')}
@@ -240,9 +370,7 @@ export default function App() {
 
         {activeNav === 'evidence' && <EvidenceView doctor={doctor} lang={lang} />}
 
-        {activeNav === 'tasks' && (
-          <TasksView tasks={tasks} setTasks={setTasks} lang={lang} />
-        )}
+        {activeNav === 'tasks' && <TasksView tasks={tasks} setTasks={setTasks} lang={lang} />}
 
         {activeNav === 'patients' && (
           <PatientsView
