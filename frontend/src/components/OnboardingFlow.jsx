@@ -1,0 +1,408 @@
+import { useState } from 'react'
+import {
+  Stethoscope,
+  Search,
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  ShieldCheck,
+  Globe,
+  Zap,
+} from 'lucide-react'
+import {
+  SPECIALTIES,
+  COUNTRIES,
+  ROLES,
+  TEAM_SIZES,
+} from '../data/clinicalCatalog'
+
+export default function OnboardingFlow({ lang, onToggleLang, onComplete }) {
+  const isAr = lang === 'ar'
+  const [step, setStep] = useState(1)
+  const [firstName, setFirstName] = useState(isAr ? 'د. السيد' : 'Dr. El-Sayed')
+  const [lastName, setLastName] = useState(isAr ? 'إبراهيم' : 'Ibrahim')
+  const [countryCode, setCountryCode] = useState('EG')
+  const [role, setRole] = useState(ROLES[0][lang])
+  const [specialty, setSpecialty] = useState(SPECIALTIES[0][lang])
+  const [specQuery, setSpecQuery] = useState('')
+  const [specOpen, setSpecOpen] = useState(false)
+  const [clinicName, setClinicName] = useState(isAr ? 'عيادة الرعاية الذكية' : 'Smart Care Clinic')
+  const [region, setRegion] = useState('القاهرة')
+  const [teamSize, setTeamSize] = useState('2-10')
+  const [submitting, setSubmitting] = useState(false)
+
+  const selectedCountry = COUNTRIES.find((c) => c.code === countryCode) || COUNTRIES[0]
+  const fullName = `${firstName.trim()} ${lastName.trim()}`.trim() || (isAr ? 'د. السيد إبراهيم' : 'Dr. El-Sayed Ibrahim')
+  const avatarLetter = (firstName.replace(/^د\.\s*|^Dr\.\s*/i, '').trim().charAt(0) || 'D').toUpperCase()
+
+  const filteredSpecs = SPECIALTIES.filter(
+    (s) =>
+      s.ar.toLowerCase().includes(specQuery.toLowerCase()) ||
+      s.en.toLowerCase().includes(specQuery.toLowerCase())
+  )
+
+  const finishOnboarding = async () => {
+    setSubmitting(true)
+    const payload = {
+      name: fullName,
+      specialty,
+      clinic: clinicName.trim() || (isAr ? 'عيادة الرعاية الذكية' : 'Smart Care Clinic'),
+      country: selectedCountry[lang],
+      region,
+      role,
+      team_size: teamSize,
+    }
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        onComplete(data.doctor)
+        return
+      }
+    } catch {
+      // fallback offline profile
+    } finally {
+      setSubmitting(false)
+    }
+    onComplete(payload)
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F4F8FB] flex flex-col">
+      {/* Top Minimal Header */}
+      <div className="max-w-6xl w-full mx-auto px-6 pt-5 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-[#0369A1] text-white flex items-center justify-center shadow-sm">
+            <Stethoscope className="w-5 h-5" />
+          </div>
+          <span className="font-extrabold text-slate-900 text-lg tracking-tight">
+            Doctor Notes
+          </span>
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0369A1]">
+            PRO
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={finishOnboarding}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-[#0369A1] border border-sky-200 text-xs font-bold transition cursor-pointer shadow-xs"
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>{isAr ? 'دخول سريع للعرض' : 'Quick Demo Enter'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleLang}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer"
+          >
+            <Globe className="w-3.5 h-3.5 text-[#0369A1]" />
+            <span>{isAr ? 'English' : 'عربي'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Split-Screen Inspired by Heidi Onboarding */}
+      <div className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Form Side */}
+        <div className="lg:col-span-6 max-w-lg w-full mx-auto">
+          {/* Progress Bar */}
+          <div className="flex items-center gap-2 mb-7">
+            {step === 2 && (
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="p-1.5 rounded-lg hover:bg-slate-200/60 text-slate-600 transition cursor-pointer"
+                title={isAr ? 'رجوع' : 'Back'}
+              >
+                {isAr ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+              </button>
+            )}
+            <div className="h-2 w-20 rounded-full bg-[#0369A1] transition-all" />
+            <div
+              className={`h-2 w-20 rounded-full transition-all ${
+                step === 2 ? 'bg-[#0369A1]' : 'bg-sky-200/80'
+              }`}
+            />
+          </div>
+
+          {step === 1 ? (
+            <div>
+              <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
+                {isAr ? 'لنخصّص تجربتك الإكلينيكية' : "Let's personalise your experience"}
+              </h1>
+              <p className="text-slate-500 text-sm mt-2 mb-6">
+                {isAr
+                  ? 'أقل من دقيقة لضبط قوالب التوثيق الطبي والبروتوكولات المناسبة لتخصصك.'
+                  : 'Spend less than a minute to tailor clinical templates to your specialty.'}
+              </p>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      {isAr ? 'الاسم الأول واللقب' : 'First name'}
+                    </label>
+                    <input
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0369A1] focus:ring-3 focus:ring-sky-500/15 outline-none text-sm font-medium"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      {isAr ? 'اسم العائلة' : 'Last name'}
+                    </label>
+                    <input
+                      type="text"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0369A1] focus:ring-3 focus:ring-sky-500/15 outline-none text-sm font-medium"
+                    />
+                  </div>
+                </div>
+
+                {/* Country */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isAr ? 'الدولة' : 'Country'}
+                  </label>
+                  <select
+                    value={countryCode}
+                    onChange={(e) => {
+                      const next = e.target.value
+                      setCountryCode(next)
+                      const c = COUNTRIES.find((x) => x.code === next)
+                      if (c?.regions?.[0]) setRegion(c.regions[0])
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0369A1] outline-none text-sm font-medium"
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.flag} {c[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Role */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isAr ? 'الدور الوظيفي' : 'Role'}
+                  </label>
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0369A1] outline-none text-sm font-medium"
+                  >
+                    {ROLES.map((r, idx) => (
+                      <option key={idx} value={r[lang]}>
+                        {r[lang]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Searchable Specialty Selector */}
+                <div className="relative">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isAr ? 'التخصص الطبي الدقيق' : 'Clinician Specialty'}
+                  </label>
+                  <div
+                    onClick={() => setSpecOpen(!specOpen)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#0369A1] text-sm font-semibold text-slate-800 flex items-center justify-between cursor-pointer"
+                  >
+                    <span>{specialty}</span>
+                    <Search className="w-4 h-4 text-slate-400" />
+                  </div>
+
+                  {specOpen && (
+                    <div className="absolute z-30 mt-1.5 w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-2 max-h-56 overflow-y-auto">
+                      <div className="flex items-center gap-2 px-2.5 py-1.5 border-b border-slate-100 mb-1">
+                        <Search className="w-4 h-4 text-slate-400" />
+                        <input
+                          type="text"
+                          autoFocus
+                          placeholder={isAr ? 'ابحث عن التخصص...' : 'Search specialty...'}
+                          value={specQuery}
+                          onChange={(e) => setSpecQuery(e.target.value)}
+                          className="w-full text-xs outline-none py-1"
+                        />
+                      </div>
+                      {filteredSpecs.map((s, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            setSpecialty(s[lang])
+                            setSpecOpen(false)
+                            setSpecQuery('')
+                          }}
+                          className="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-[#0369A1] transition cursor-pointer"
+                        >
+                          {s[lang]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-bold text-sm shadow-lg shadow-sky-900/15 transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>{isAr ? 'متابعة لإعداد العيادة' : 'Continue'}</span>
+                  {isAr ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
+                {isAr ? 'أخبرنا عن عيادتك أو مركزك الطبي' : 'Tell us about your clinic'}
+              </h1>
+              <p className="text-slate-500 text-sm mt-2 mb-6">
+                {isAr
+                  ? 'يساعدنا هذا في ضبط ترويسة الروشتة المطبوعة والمراجع الطبية المحلية.'
+                  : 'This helps us configure your printed letterhead and regional clinical guidelines.'}
+              </p>
+
+              <div className="space-y-5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isAr ? 'اسم العيادة أو المستشفى' : 'Organization / Clinic name'}
+                  </label>
+                  <div className="relative">
+                    <Building2 className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 end-3.5" />
+                    <input
+                      type="text"
+                      value={clinicName}
+                      onChange={(e) => setClinicName(e.target.value)}
+                      placeholder={isAr ? 'مثال: عيادة الرعاية الذكية' : 'e.g. Smart Care Clinic'}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0369A1] outline-none text-sm font-medium"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isAr ? 'المحافظة / المنطقة' : 'State / Governorate'}
+                  </label>
+                  <select
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#0369A1] outline-none text-sm font-medium"
+                  >
+                    {selectedCountry.regions.map((reg) => (
+                      <option key={reg} value={reg}>
+                        {reg}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-2">
+                    {isAr ? 'كم عدد الأطباء العاملين في المركز؟' : 'How many clinicians do you work with?'}
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {TEAM_SIZES.map((sz) => (
+                      <button
+                        key={sz.id}
+                        type="button"
+                        onClick={() => setTeamSize(sz.id)}
+                        className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                          teamSize === sz.id
+                            ? 'bg-[#0369A1] text-white border-[#0369A1] shadow-sm'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300'
+                        }`}
+                      >
+                        {sz[lang]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200/70 flex items-start gap-2.5 text-xs text-slate-600">
+                  <ShieldCheck className="w-4 h-4 text-[#0369A1] shrink-0 mt-0.5" />
+                  <span>
+                    {isAr
+                      ? 'نظام توثيق طبي إداري آمن (Zero Clinical Liability) — تخضع جميع المسودات لمراجعة الطبيب واعتماده النهائي.'
+                      : 'Safe administrative documentation scribe (Zero Clinical Liability) — all notes remain under clinician review.'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={finishOnboarding}
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-bold text-sm shadow-lg shadow-sky-900/15 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  <span>
+                    {submitting
+                      ? isAr
+                        ? 'جاري تجهيز مساحة العمل...'
+                        : 'Launching workspace...'
+                      : isAr
+                      ? 'دخول إلى منصة التوثيق الطبي'
+                      : 'Launch Clinical Workspace'}
+                  </span>
+                  {isAr ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Live Clinician ID Badge Preview Side (Deep Sky Blue Artistic Backdrop) */}
+        <div className="lg:col-span-6">
+          <div className="relative rounded-[2rem] bg-gradient-to-br from-[#BAE6FD] via-[#7DD3FC]/55 to-[#0284C7]/25 p-8 sm:p-12 min-h-[470px] flex items-center justify-center overflow-hidden border border-sky-200/80 shadow-inner">
+            {/* Decorative Stethoscope-inspired Curves */}
+            <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full border-[26px] border-[#0369A1]/10 pointer-events-none" />
+            <div className="absolute -bottom-24 -left-16 w-80 h-80 rounded-full border-[26px] border-[#0369A1]/10 pointer-events-none" />
+
+            {/* Live Clinician Badge Card */}
+            <div className="relative z-10 w-full max-w-[300px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-sky-900/15 border border-white px-7 pt-6 pb-9 text-center transition-all duration-300">
+              {/* Badge Lanyard Slot */}
+              <div className="w-16 h-3 rounded-full bg-sky-100 mx-auto mb-7 border border-sky-200/60" />
+
+              {/* Avatar Circle */}
+              <div className="w-16 h-16 rounded-full bg-[#0369A1] text-white font-extrabold text-2xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-sky-700/25">
+                {avatarLetter}
+              </div>
+
+              {/* Live Name & Specialty */}
+              <h2 className="text-xl font-extrabold text-slate-900 leading-snug">
+                {fullName}
+              </h2>
+              <p className="text-xs font-bold text-[#0369A1] mt-1.5 px-2">
+                {specialty}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                {clinicName || (isAr ? 'عيادة الرعاية الذكية' : 'Smart Care Clinic')}
+              </p>
+
+              {/* Country & Team Pill */}
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 flex-wrap">
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                  {selectedCountry.flag} {region}
+                </span>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-[#0369A1]">
+                  {isAr ? `فريق: ${teamSize}` : `Team: ${teamSize}`}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
