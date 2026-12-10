@@ -11,18 +11,15 @@ import {
   Pause,
   Square,
   FileText,
-  Upload,
   SlidersHorizontal,
-  Paperclip,
-  ChevronDown,
   Copy,
   Check,
   Printer,
-  Save,
   Loader2,
   Sparkles,
   Pill,
   Trash2,
+  Hash,
   X,
 } from 'lucide-react'
 
@@ -89,9 +86,8 @@ export default function MobileClinicalApp({
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
 
-  // Active Mobile Encounter States (Matches Photos 12 - 22)
+  // Active Mobile Encounter States
   const [captureMode, setCaptureMode] = useState('transcribe') // 'transcribe' | 'dictate'
-  const [showMicDropdown, setShowMicDropdown] = useState(false)
   const [showDialectSheet, setShowDialectSheet] = useState(false)
   const [showTemplateSheet, setShowTemplateSheet] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0])
@@ -118,7 +114,6 @@ export default function MobileClinicalApp({
   const timerRef = useRef(null)
   const streamRef = useRef(null)
   const wakeLockRef = useRef(null)
-  const fileInputRef = useRef(null)
   const audioCtxRef = useRef(null)
   const rafRef = useRef(null)
   const speechFramesRef = useRef(0)
@@ -258,8 +253,8 @@ export default function MobileClinicalApp({
     } catch {
       setError(
         isAr
-          ? 'تعذر فتح الميكروفون. يرجى السماح بصلاحية الميكروفون أو رفع ملف صوتي من القائمة العلوية.'
-          : 'Microphone unavailable. Allow microphone permission or upload an audio file from the top menu.'
+          ? 'تعذر فتح الميكروفون. يرجى السماح بصلاحية الميكروفون من إعدادات المتصفح.'
+          : 'Microphone unavailable. Please allow microphone permission in your browser settings.'
       )
     }
   }
@@ -391,16 +386,6 @@ export default function MobileClinicalApp({
     await submitForAnalysis({ audioPayload: payload })
   }
 
-  const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    setShowMicDropdown(false)
-    if (!file) return
-    const payload = { blob: file, filename: file.name || 'audio.mp3' }
-    lastAudioRef.current = payload
-    await submitForAnalysis({ audioPayload: payload })
-  }
-
   const generateExtraTemplateDoc = async (tpl) => {
     setShowTemplateSheet(false)
     setSelectedTemplate(tpl)
@@ -488,15 +473,7 @@ export default function MobileClinicalApp({
 
     return (
       <div className="min-h-screen bg-[#FCF9F6] flex flex-col justify-between relative">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg"
-          onChange={handleFileUpload}
-          className="hidden"
-        />
-
-        {/* Top Navigation Bar: Back Arrow + Mic Source Dropdown ("Phone Mic v") */}
+        {/* Top Navigation Bar: Back Arrow + Direct Microphone Badge + Print */}
         <div className="no-print px-4 pt-4 pb-2 flex items-center justify-between relative">
           <button
             type="button"
@@ -509,38 +486,9 @@ export default function MobileClinicalApp({
             <BackIcon className="w-5 h-5" />
           </button>
 
-          {/* Center Mic / Upload Selector matching Photo 14 */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowMicDropdown(!showMicDropdown)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-200/50 cursor-pointer"
-            >
-              <Mic className="w-3.5 h-3.5 text-[#6E2B35]" />
-              <span>{isAr ? 'ميكروفون الهاتف' : 'Device Mic'}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-
-            {showMicDropdown && (
-              <div className="absolute top-10 left-1/2 -translate-x-1/2 z-40 w-52 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5">
-                <button
-                  type="button"
-                  onClick={() => setShowMicDropdown(false)}
-                  className="w-full px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-[#F5ECE8] flex items-center justify-between cursor-pointer"
-                >
-                  <span>{isAr ? 'ميكروفون الهاتف الذكي' : 'Phone Microphone'}</span>
-                  <Mic className="w-4 h-4 text-[#6E2B35]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-[#F5ECE8] flex items-center justify-between cursor-pointer border-t border-slate-100"
-                >
-                  <span>{isAr ? 'رفع ملف صوتي' : 'Upload audio file'}</span>
-                  <Upload className="w-4 h-4 text-[#6E2B35]" />
-                </button>
-              </div>
-            )}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#DFC9BF]/70 text-xs font-bold text-slate-700">
+            <Mic className="w-3.5 h-3.5 text-[#6E2B35]" />
+            <span>{isAr ? 'تسجيل مباشر عبر الميكروفون' : 'Live Microphone'}</span>
           </div>
 
           <button
@@ -677,20 +625,33 @@ export default function MobileClinicalApp({
               )}
             </div>
 
-            {/* Bottom Patient Identifier + Template Pill + Context Box (Matches Photo 13 & 19) */}
+            {/* Bottom Clear Patient Code Input Field + Template Pill + Context Box */}
             <div className="space-y-3 max-w-md mx-auto w-full">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-500">
-                <span>{formatTime(seconds)}</span>
-                {recState !== 'idle' && <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />}
+              <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
+                <span>{isAr ? 'كود المريض المرجعي (قبل أو أثناء الجلسة):' : 'Patient Reference Code:'}</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-slate-500">
+                  <span>{formatTime(seconds)}</span>
+                  {recState !== 'idle' && <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />}
+                </span>
               </div>
 
-              <input
-                type="text"
-                value={patientId}
-                onChange={(e) => setPatientId(e.target.value)}
-                placeholder={isAr ? 'أضف كود المريض (مثال: PT-1042)' : 'Add patient ID (e.g. PT-1042)'}
-                className="w-full text-2xl font-extrabold text-slate-900 placeholder:text-slate-800/80 bg-transparent outline-none"
-              />
+              <div className="flex items-center gap-2 bg-white border-2 border-[#DFC9BF] focus-within:border-[#6E2B35] rounded-2xl px-3.5 py-2.5 shadow-2xs transition">
+                <Hash className="w-4 h-4 text-[#6E2B35] shrink-0" />
+                <input
+                  type="text"
+                  value={patientId}
+                  onChange={(e) => setPatientId(e.target.value)}
+                  placeholder={isAr ? 'اكتب كود المريض هنا (مثال: PT-1042)' : 'Enter patient code (e.g. PT-1042)'}
+                  className="flex-1 min-w-0 text-sm font-extrabold text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setPatientId(`PT-${1040 + sessions.length + 1}`)}
+                  className="px-2.5 py-1 rounded-xl bg-[#F6EEEA] hover:bg-[#F1E5DF] text-[#6E2B35] text-[11px] font-extrabold shrink-0 cursor-pointer"
+                >
+                  {isAr ? 'كود تلقائي' : 'Auto ID'}
+                </button>
+              </div>
 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
@@ -713,18 +674,11 @@ export default function MobileClinicalApp({
                 <button
                   type="button"
                   onClick={() => setShowDialectSheet(!showDialectSheet)}
-                  className="p-2 rounded-xl bg-white border border-slate-200/90 text-slate-700 shadow-2xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200/90 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer"
                   title={dialect}
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-[#6E2B35]" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="p-2 rounded-xl bg-white border border-slate-200/90 text-slate-700 shadow-2xs cursor-pointer"
-                >
-                  <Paperclip className="w-4 h-4 text-slate-600" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#6E2B35]" />
+                  <span>{dialect}</span>
                 </button>
               </div>
 

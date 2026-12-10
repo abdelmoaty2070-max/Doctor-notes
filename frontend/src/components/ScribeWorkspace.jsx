@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Plus,
   Search,
-  Upload,
   Copy,
   Check,
   Save,
@@ -23,6 +22,7 @@ import {
   Zap,
   Calendar,
   Globe2,
+  Hash,
   X,
 } from 'lucide-react'
 import { UI_TEXT } from '../data/clinicalCatalog'
@@ -56,68 +56,6 @@ function getSupportedRecordingFormat() {
     }
   }
   return { mimeType: '', ext: 'webm', cleanMime: 'audio/webm' }
-}
-
-function encodeCompactWav(audioBuffer) {
-  const targetRate = 8000
-  const offlineLength = Math.floor(audioBuffer.duration * targetRate)
-  const mono = new Float32Array(offlineLength)
-  const ratio = audioBuffer.sampleRate / targetRate
-  const ch0 = audioBuffer.getChannelData(0)
-
-  for (let i = 0; i < offlineLength; i++) {
-    mono[i] = ch0[Math.min(ch0.length - 1, Math.floor(i * ratio))]
-  }
-
-  const buffer = new ArrayBuffer(44 + mono.length)
-  const view = new DataView(buffer)
-  const writeStr = (offset, str) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i))
-  }
-
-  writeStr(0, 'RIFF')
-  view.setUint32(4, 36 + mono.length, true)
-  writeStr(8, 'WAVE')
-  writeStr(12, 'fmt ')
-  view.setUint32(16, 16, true)
-  view.setUint16(20, 1, true)
-  view.setUint16(22, 1, true)
-  view.setUint32(24, targetRate, true)
-  view.setUint32(28, targetRate, true)
-  view.setUint16(32, 1, true)
-  view.setUint16(34, 8, true)
-  writeStr(36, 'data')
-  view.setUint32(40, mono.length, true)
-
-  for (let i = 0; i < mono.length; i++) {
-    const clamped = Math.max(-1, Math.min(1, mono[i]))
-    view.setUint8(44 + i, Math.round((clamped + 1) * 127.5))
-  }
-  return new Blob([buffer], { type: 'audio/wav' })
-}
-
-async function compressLargeAudioFileIfNeeded(file) {
-  const MAX_DIRECT_BYTES = 4.1 * 1024 * 1024
-  if (file.size <= MAX_DIRECT_BYTES) {
-    return { blob: file, filename: file.name || 'uploaded_audio.mp3' }
-  }
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext
-  if (!AudioContextClass) {
-    throw new Error('حجم الملف كبير جداً؛ يرجى اختيار مقطع أقل من 4 ميجابايت.')
-  }
-  const arrayBuffer = await file.arrayBuffer()
-  const tempCtx = new AudioContextClass()
-  let decoded
-  try {
-    decoded = await tempCtx.decodeAudioData(arrayBuffer)
-  } finally {
-    tempCtx.close().catch(() => {})
-  }
-  const wavBlob = encodeCompactWav(decoded)
-  if (wavBlob.size > 4.4 * 1024 * 1024) {
-    throw new Error('مدة الملف الصوتي كبيرة جداً؛ يرجى استخدام التسجيل المباشر.')
-  }
-  return { blob: wavBlob, filename: 'compressed_session.wav' }
 }
 
 const EMPTY_SOAP = {
@@ -185,7 +123,6 @@ export default function ScribeWorkspace({
   const audioCtxRef = useRef(null)
   const animFrameRef = useRef(null)
   const streamRef = useRef(null)
-  const fileInputRef = useRef(null)
   const speechFramesRef = useRef(0)
 
   useEffect(() => {
@@ -329,8 +266,8 @@ export default function ScribeWorkspace({
     } catch {
       setError(
         isAr
-          ? 'تعذر الوصول للميكروفون. يرجى السماح بصلاحية الميكروفون أو رفع ملف صوتي.'
-          : 'Microphone unavailable. Please allow microphone access or upload an audio file.'
+          ? 'تعذر الوصول للميكروفون. يرجى السماح بصلاحية الميكروفون من إعدادات المتصفح.'
+          : 'Microphone unavailable. Please allow microphone access in your browser.'
       )
     }
   }
@@ -435,22 +372,6 @@ export default function ScribeWorkspace({
       return
     }
     await submitAudio({ audioPayload: payload })
-  }
-
-  const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    setStatus('processing')
-    setError('')
-    try {
-      const payload = await compressLargeAudioFileIfNeeded(file)
-      lastAudioRef.current = payload
-      await submitAudio({ audioPayload: payload })
-    } catch (err) {
-      setError(err.message)
-      setStatus('idle')
-    }
   }
 
   const handleGenerateDocFromTemplate = async (tpl) => {
@@ -761,30 +682,26 @@ export default function ScribeWorkspace({
           </div>
         )}
 
-        {/* Hidden Audio File Upload Input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="audio/*,.mp3,.wav,.m4a,.webm,.ogg"
-          onChange={handleFileUpload}
-          className="hidden"
-        />
-
         {/* Top Encounter Header Bar */}
         <div className="no-print px-5 pt-4 pb-3 border-b border-slate-100">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Patient Identifier Input */}
-            <div className="flex items-center gap-2.5 flex-1 min-w-[210px]">
-              <div className="w-8 h-8 rounded-xl bg-[#F6EEEA] text-[#6E2B35] border border-[#F1E5DF] flex items-center justify-center font-extrabold text-xs">
-                ID
-              </div>
+            {/* Explicit Boxed Patient Identifier Input */}
+            <div className="flex items-center gap-2 bg-[#FCF9F6] border-2 border-[#DFC9BF] focus-within:border-[#6E2B35] focus-within:bg-white rounded-2xl px-3.5 py-2 flex-1 min-w-[260px] max-w-md transition">
+              <Hash className="w-4 h-4 text-[#6E2B35] shrink-0" />
               <input
                 type="text"
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
                 placeholder={t.addPatientPlaceholder}
-                className="text-base sm:text-lg font-extrabold text-slate-900 placeholder:text-slate-400 outline-none bg-transparent w-full"
+                className="flex-1 min-w-0 text-sm font-extrabold text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
               />
+              <button
+                type="button"
+                onClick={() => setPatientName(`PT-${1040 + sessions.length + 1}`)}
+                className="px-2.5 py-1 rounded-xl bg-[#F1E5DF] hover:bg-[#EBDAD2] text-[#6E2B35] text-[11px] font-extrabold shrink-0 cursor-pointer"
+              >
+                {isAr ? 'كود تلقائي' : 'Auto ID'}
+              </button>
             </div>
 
             {/* Right Audio & Document Controls (Matches Heidi Top-Right Bar) */}
@@ -813,19 +730,6 @@ export default function ScribeWorkspace({
                   ))}
                 </div>
               </div>
-
-              {/* Upload Button */}
-              {status === 'idle' && (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:border-[#C29B8D] bg-white text-slate-700 text-xs font-bold transition cursor-pointer"
-                  title={t.uploadAudio}
-                >
-                  <Upload className="w-3.5 h-3.5 text-[#6E2B35]" />
-                  <span className="hidden sm:inline">{t.uploadAudio}</span>
-                </button>
-              )}
 
               {/* + Create Document Button */}
               <button
@@ -1184,8 +1088,8 @@ export default function ScribeWorkspace({
                   </h3>
                   <p className="text-xs text-slate-500 mt-1.5">
                     {isAr
-                      ? 'اضغط لبدء التسجيل الصوتي أو ارفع ملفاً صوتياً، وسيقوم النظام بتفريغ الحوار وبناء تقرير SOAP والروشتة تلقائياً.'
-                      : 'Start recording or upload audio to generate verbatim transcript, SOAP note, and Rx.'}
+                      ? 'أدخل كود المريض في الخانة العلوية (أو اضغط كود تلقائي)، ثم ابدأ التسجيل الصوتي المباشر لتفريغ الحوار وبناء التقرير تلقائياً.'
+                      : 'Enter the patient code above (or click Auto ID), then start live microphone recording to generate the clinical note.'}
                   </p>
                 </div>
               ) : (

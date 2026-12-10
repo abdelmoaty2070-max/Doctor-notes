@@ -136,6 +136,25 @@ class PatientCreateRequest(BaseModel):
     notes: Optional[str] = ""
 
 
+MAX_AUDIO_BYTES = 4_500_000
+
+
+def validate_microphone_stream_bytes(data: bytes) -> bool:
+    """Verify binary magic headers so only genuine browser MediaRecorder streams (WebM/EBML, MP4/ftyp, OGG) pass."""
+    if len(data) < 16 or len(data) > MAX_AUDIO_BYTES:
+        return False
+    # WebM / Matroska EBML magic: 1A 45 DF A3
+    if data[:4] == b"\x1a\x45\xdf\xa3":
+        return True
+    # OGG Opus magic: 'OggS'
+    if data[:4] == b"OggS":
+        return True
+    # MP4 / M4A ISO Base Media magic: 'ftyp' at offset 4
+    if data[4:8] == b"ftyp":
+        return True
+    return False
+
+
 CANDIDATE_MODELS = [
     ("gemini-3.8-flash", True),
     ("gemini-3.6-flash", True),
@@ -352,6 +371,11 @@ async def process_audio(
         raise HTTPException(
             status_code=400,
             detail="التسجيل الصوتي قصير جداً أو فارغ. يرجى التحدث لبضع ثوانٍ ثم المحاولة مرة أخرى.",
+        )
+    if not validate_microphone_stream_bytes(audio_bytes):
+        raise HTTPException(
+            status_code=415,
+            detail="يُسمح فقط بالتسجيل الصوتي المباشر عبر ميكروفون التطبيق المعتمد.",
         )
 
     mime_type = normalize_audio_mime(audio.content_type, audio.filename)
