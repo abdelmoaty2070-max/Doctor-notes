@@ -596,7 +596,7 @@ export default function ScribeWorkspace({
       <aside className="no-print w-full lg:w-68 shrink-0 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-4 flex flex-col max-h-60 lg:max-h-none">
         <div className="flex items-center justify-between mb-3 px-1">
           <span className="text-xs font-extrabold text-slate-800">{t.mySessions}</span>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F6EEEA] text-[#4A1D24]">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F6EEEA] text-[#6E2B35]">
             {sessions.length}
           </span>
         </div>
@@ -604,7 +604,7 @@ export default function ScribeWorkspace({
         <button
           type="button"
           onClick={() => startBlankSession()}
-          className="w-full py-2.5 px-3.5 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition cursor-pointer mb-3"
+          className="w-full py-2.5 px-3.5 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition cursor-pointer mb-3"
         >
           <Plus className="w-4 h-4" />
           <span>+ {t.newSession}</span>
@@ -617,7 +617,7 @@ export default function ScribeWorkspace({
             value={sessionSearch}
             onChange={(e) => setSessionSearch(e.target.value)}
             placeholder={isAr ? 'بحث في الجلسات...' : 'Search sessions...'}
-            className="w-full ps-8 pe-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs outline-none focus:border-[#4A1D24]"
+            className="w-full ps-8 pe-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs outline-none focus:border-[#6E2B35]"
           />
         </div>
 
@@ -638,7 +638,7 @@ export default function ScribeWorkspace({
               <span className="text-xs font-extrabold truncate">
                 {patientName || t.untitledSession}
               </span>
-              <span className="w-2 h-2 rounded-full bg-[#6E2A35] shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[#8C3B47] shrink-0" />
             </div>
             <p className="text-[11px] text-slate-500 truncate mt-0.5">
               {soap.clinical_summary || (isAr ? 'جلسة نشطة حالياً' : 'Active workspace')}
@@ -682,7 +682,7 @@ export default function ScribeWorkspace({
           <div className="no-print absolute inset-0 z-30 bg-slate-900/35 backdrop-blur-xs flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
               <div className="p-4 border-b border-slate-100 flex items-center gap-2.5">
-                <Search className="w-4 h-4 text-[#4A1D24]" />
+                <Search className="w-4 h-4 text-[#6E2B35]" />
                 <input
                   type="text"
                   autoFocus
@@ -714,12 +714,12 @@ export default function ScribeWorkspace({
                     className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-[#F5ECE8]/80 text-start transition cursor-pointer disabled:opacity-50"
                   >
                     <div className="flex items-center gap-2.5">
-                      <FileText className="w-4 h-4 text-[#4A1D24]" />
+                      <FileText className="w-4 h-4 text-[#6E2B35]" />
                       <span className="text-xs sm:text-sm font-bold text-slate-800">
                         {isAr ? tpl.titleAr : tpl.titleEn}
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EADCD5]/80 text-[#4A1D24]">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F1E5DF]/80 text-[#6E2B35]">
                       {tpl.type}
                     </span>
                   </button>
@@ -751,7 +751,7 @@ export default function ScribeWorkspace({
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Patient Identifier Input */}
             <div className="flex items-center gap-2.5 flex-1 min-w-[210px]">
-              <div className="w-8 h-8 rounded-xl bg-[#F6EEEA] text-[#4A1D24] border border-[#EADCD5] flex items-center justify-center font-extrabold text-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#F6EEEA] text-[#6E2B35] border border-[#F1E5DF] flex items-center justify-center font-extrabold text-xs">
                 ID
               </div>
               <input
@@ -798,7 +798,7 @@ export default function ScribeWorkspace({
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:border-[#C29B8D] bg-white text-slate-700 text-xs font-bold transition cursor-pointer"
                   title={t.uploadAudio}
                 >
-                  <Upload className="w-3.5 h-3.5 text-[#4A1D24]" />
+                  <Upload className="w-3.5 h-3.5 text-[#6E2B35]" />
                   <span className="hidden sm:inline">{t.uploadAudio}</span>
                 </button>
               )}
@@ -807,7 +807,7 @@ export default function ScribeWorkspace({
               <button
                 type="button"
                 onClick={() => setShowCreateModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6EEEA] hover:bg-[#EADCD5] text-[#4A1D24] border border-[#DFC9BF] text-xs font-extrabold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6EEEA] hover:bg-[#F1E5DF] text-[#6E2B35] border border-[#DFC9BF] text-xs font-extrabold transition cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t.createDoc}</span>
@@ -818,7 +818,7 @@ export default function ScribeWorkspace({
                 <button
                   type="button"
                   onClick={handleStartRecording}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white text-xs font-extrabold shadow-sm shadow-[#4A1D24]/15 transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white text-xs font-extrabold shadow-sm shadow-[#6E2B35]/15 transition cursor-pointer"
                 >
                   <Mic className="w-3.5 h-3.5" />
                   <span>{t.startRecording}</span>
@@ -872,7 +872,7 @@ export default function ScribeWorkspace({
               </span>
 
               <label className="inline-flex items-center gap-1.5">
-                <Globe2 className="w-3.5 h-3.5 text-[#4A1D24]" />
+                <Globe2 className="w-3.5 h-3.5 text-[#6E2B35]" />
                 <select
                   value={dialect}
                   onChange={(e) => setDialect(e.target.value)}
@@ -926,7 +926,7 @@ export default function ScribeWorkspace({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#4A1D24] hover:bg-[#38141A] text-white text-[11px] font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#6E2B35] hover:bg-[#582029] text-white text-[11px] font-bold cursor-pointer"
                 >
                   <Printer className="w-3 h-3" />
                   <span>{t.printBtn}</span>
@@ -942,7 +942,7 @@ export default function ScribeWorkspace({
               onClick={() => setActiveTab('transcript')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
                 activeTab === 'transcript'
-                  ? 'bg-[#EADCD5] text-[#4A1D24]'
+                  ? 'bg-[#F1E5DF] text-[#6E2B35]'
                   : 'text-slate-500 hover:bg-slate-100'
               }`}
             >
@@ -955,7 +955,7 @@ export default function ScribeWorkspace({
               onClick={() => setActiveTab('context')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
                 activeTab === 'context'
-                  ? 'bg-[#EADCD5] text-[#4A1D24]'
+                  ? 'bg-[#F1E5DF] text-[#6E2B35]'
                   : 'text-slate-500 hover:bg-slate-100'
               }`}
             >
@@ -968,7 +968,7 @@ export default function ScribeWorkspace({
               onClick={() => setActiveTab('soap')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
                 activeTab === 'soap'
-                  ? 'bg-[#EADCD5] text-[#4A1D24]'
+                  ? 'bg-[#F1E5DF] text-[#6E2B35]'
                   : 'text-slate-500 hover:bg-slate-100'
               }`}
             >
@@ -983,7 +983,7 @@ export default function ScribeWorkspace({
                 onClick={() => setActiveTab(doc.id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
                   activeTab === doc.id
-                    ? 'bg-[#EADCD5] text-[#4A1D24]'
+                    ? 'bg-[#F1E5DF] text-[#6E2B35]'
                     : 'text-slate-500 hover:bg-slate-100'
                 }`}
               >
@@ -995,7 +995,7 @@ export default function ScribeWorkspace({
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-[#4A1D24] hover:bg-[#F5ECE8] transition cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-[#6E2B35] hover:bg-[#F5ECE8] transition cursor-pointer"
               title={t.createDoc}
             >
               <Plus className="w-4 h-4" />
@@ -1007,28 +1007,28 @@ export default function ScribeWorkspace({
         {showMargins && (
           <div className="no-print px-5 py-2.5 bg-[#F5ECE8]/90 border-b border-[#DFC9BF] flex flex-wrap items-center gap-6 text-xs">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#38141A]">{isAr ? 'هامش الترويسة العلوي:' : 'Top Margin:'}</span>
+              <span className="font-bold text-[#582029]">{isAr ? 'هامش الترويسة العلوي:' : 'Top Margin:'}</span>
               <input
                 type="range"
                 min="0"
                 max="65"
                 value={topMargin}
                 onChange={(e) => setTopMargin(Number(e.target.value))}
-                className="accent-[#4A1D24]"
+                className="accent-[#6E2B35]"
               />
-              <span className="font-mono font-bold text-[#4A1D24]">{topMargin}mm</span>
+              <span className="font-mono font-bold text-[#6E2B35]">{topMargin}mm</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#38141A]">{isAr ? 'الهامش السفلي:' : 'Bottom Margin:'}</span>
+              <span className="font-bold text-[#582029]">{isAr ? 'الهامش السفلي:' : 'Bottom Margin:'}</span>
               <input
                 type="range"
                 min="0"
                 max="45"
                 value={bottomMargin}
                 onChange={(e) => setBottomMargin(Number(e.target.value))}
-                className="accent-[#4A1D24]"
+                className="accent-[#6E2B35]"
               />
-              <span className="font-mono font-bold text-[#4A1D24]">{bottomMargin}mm</span>
+              <span className="font-mono font-bold text-[#6E2B35]">{bottomMargin}mm</span>
             </div>
           </div>
         )}
@@ -1053,7 +1053,7 @@ export default function ScribeWorkspace({
           {/* Processing Overlay State (Preserving Saeed Al-Iraqi Custom Engine Branding!) */}
           {(status === 'processing' || generatingDoc) && (
             <div className="no-print py-16 text-center flex flex-col items-center justify-center gap-3">
-              <div className="w-16 h-16 rounded-2xl bg-[#F6EEEA] text-[#4A1D24] flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-[#F6EEEA] text-[#6E2B35] flex items-center justify-center">
                 <Loader2 className="w-8 h-8 animate-spin" />
               </div>
               <h3 className="text-lg font-extrabold text-slate-900">
@@ -1083,7 +1083,7 @@ export default function ScribeWorkspace({
                     ? 'مثال: مريض 58 سنة، تاريخ ارتفاع ضغط دم، حساسية من البنسلين، ضغط الدم الحالي 145/90...'
                     : 'e.g. 58yo male, HTN history, Penicillin allergy, BP 145/90...'
                 }
-                className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#4A1D24] text-sm leading-relaxed outline-none"
+                className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-[#6E2B35] text-sm leading-relaxed outline-none"
               />
             </div>
           )}
@@ -1093,7 +1093,7 @@ export default function ScribeWorkspace({
             <div className="max-w-3xl mx-auto">
               {soap.transcript ? (
                 <div className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/80">
-                  <div className="text-xs font-extrabold text-[#4A1D24] mb-3">
+                  <div className="text-xs font-extrabold text-[#6E2B35] mb-3">
                     {isAr ? 'النص المفرّغ للحوار الطبي:' : 'Consultation Dialogue Transcript:'}
                   </div>
                   <textarea
@@ -1144,7 +1144,7 @@ export default function ScribeWorkspace({
                     className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center text-white shadow-xl transition-transform hover:scale-105 cursor-pointer mb-4 ${
                       status === 'recording'
                         ? 'bg-rose-500 animate-pulse'
-                        : 'bg-gradient-to-br from-[#6E2A35] to-[#4A1D24]'
+                        : 'bg-gradient-to-br from-[#8C3B47] to-[#6E2B35]'
                     }`}
                   >
                     <Mic className="w-9 h-9" />
@@ -1185,7 +1185,7 @@ export default function ScribeWorkspace({
 
                   {/* Quick Clinical Summary Banner */}
                   <div className="p-4 rounded-2xl bg-[#F5ECE8]/70 border border-[#DFC9BF]/80">
-                    <div className="text-[11px] font-extrabold text-[#4A1D24] mb-1">
+                    <div className="text-[11px] font-extrabold text-[#6E2B35] mb-1">
                       {t.summaryLabel}
                     </div>
                     <input
@@ -1224,7 +1224,7 @@ export default function ScribeWorkspace({
                       className="p-4 rounded-2xl border border-slate-200/80 hover:border-[#C29B8D] transition bg-white"
                     >
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="w-6 h-6 rounded-lg bg-[#EADCD5] text-[#4A1D24] text-xs font-extrabold flex items-center justify-center">
+                        <span className="w-6 h-6 rounded-lg bg-[#F1E5DF] text-[#6E2B35] text-xs font-extrabold flex items-center justify-center">
                           {sec.badge}
                         </span>
                         <h4 className="text-xs sm:text-sm font-extrabold text-slate-800">{sec.label}</h4>
@@ -1241,7 +1241,7 @@ export default function ScribeWorkspace({
                   {/* Medications Rx Block */}
                   <div className="p-4 rounded-2xl border border-[#DFC9BF] bg-[#F5ECE8]/40">
                     <div className="flex items-center gap-2 mb-3">
-                      <Pill className="w-4 h-4 text-[#4A1D24]" />
+                      <Pill className="w-4 h-4 text-[#6E2B35]" />
                       <h4 className="text-sm font-extrabold text-slate-900">{t.medsTitle}</h4>
                     </div>
 
@@ -1251,7 +1251,7 @@ export default function ScribeWorkspace({
                           key={idx}
                           className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200/80"
                         >
-                          <span className="w-5 h-5 rounded-full bg-[#EADCD5] text-[#4A1D24] text-[11px] font-bold flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-[#F1E5DF] text-[#6E2B35] text-[11px] font-bold flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
                           <input
@@ -1293,7 +1293,7 @@ export default function ScribeWorkspace({
                           }
                         }}
                         placeholder={t.addMedPlaceholder}
-                        className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#4A1D24]"
+                        className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-[#6E2B35]"
                       />
                       <button
                         type="button"
@@ -1302,7 +1302,7 @@ export default function ScribeWorkspace({
                           updateSoapField('medications', [...(soap.medications || []), newMed.trim()])
                           setNewMed('')
                         }}
-                        className="px-3.5 py-2 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white text-xs font-bold cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white text-xs font-bold cursor-pointer"
                       >
                         {t.addBtn}
                       </button>
@@ -1318,9 +1318,9 @@ export default function ScribeWorkspace({
         <div className="no-print px-5 pt-2.5 pb-3 border-t border-slate-100 bg-slate-50/60">
           <form
             onSubmit={handleRefineCommand}
-            className="max-w-3xl mx-auto flex items-center gap-2 bg-white border border-slate-200/90 rounded-2xl px-3.5 py-1.5 shadow-xs focus-within:border-[#4A1D24]"
+            className="max-w-3xl mx-auto flex items-center gap-2 bg-white border border-slate-200/90 rounded-2xl px-3.5 py-1.5 shadow-xs focus-within:border-[#6E2B35]"
           >
-            <Sparkles className="w-4 h-4 text-[#6E2A35] shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#8C3B47] shrink-0" />
             <input
               type="text"
               disabled={!hasOutput || refining}
@@ -1332,7 +1332,7 @@ export default function ScribeWorkspace({
             <button
               type="submit"
               disabled={!hasOutput || refining || !aiCommand.trim()}
-              className="p-2 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white disabled:opacity-40 transition cursor-pointer"
+              className="p-2 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white disabled:opacity-40 transition cursor-pointer"
             >
               {refining ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             </button>
@@ -1343,7 +1343,7 @@ export default function ScribeWorkspace({
             <button
               type="button"
               onClick={onOpenPrivacy}
-              className="underline hover:text-[#4A1D24] cursor-pointer ms-1"
+              className="underline hover:text-[#6E2B35] cursor-pointer ms-1"
             >
               {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
             </button>

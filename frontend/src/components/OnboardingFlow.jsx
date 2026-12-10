@@ -72,17 +72,17 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF6F2] flex flex-col">
+    <div className="min-h-screen bg-[#FCF9F6] flex flex-col">
       {/* Top Minimal Header */}
       <div className="max-w-6xl w-full mx-auto px-6 pt-5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#4A1D24] text-white flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-[#6E2B35] text-white flex items-center justify-center shadow-sm">
             <Stethoscope className="w-5 h-5" />
           </div>
           <span className="font-extrabold text-slate-900 text-lg tracking-tight">
             Doctor Notes
           </span>
-          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EADCD5] text-[#4A1D24]">
+          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F1E5DF] text-[#6E2B35]">
             PRO
           </span>
         </div>
@@ -100,7 +100,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
           <button
             type="button"
             onClick={finishOnboarding}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#4A1D24] border border-[#DFC9BF] text-xs font-bold transition cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#6E2B35] border border-[#DFC9BF] text-xs font-bold transition cursor-pointer shadow-xs"
           >
             <Zap className="w-3.5 h-3.5" />
             <span>{isAr ? 'تخطي الإعداد' : 'Skip setup'}</span>
@@ -111,7 +111,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
             onClick={onToggleLang}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer"
           >
-            <Globe className="w-3.5 h-3.5 text-[#4A1D24]" />
+            <Globe className="w-3.5 h-3.5 text-[#6E2B35]" />
             <span>{isAr ? 'English' : 'عربي'}</span>
           </button>
         </div>
@@ -133,10 +133,10 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                 {isAr ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
               </button>
             )}
-            <div className="h-2 w-20 rounded-full bg-[#4A1D24] transition-all" />
+            <div className="h-2 w-20 rounded-full bg-[#6E2B35] transition-all" />
             <div
               className={`h-2 w-20 rounded-full transition-all ${
-                step === 2 ? 'bg-[#4A1D24]' : 'bg-[#E2CFC6]/80'
+                step === 2 ? 'bg-[#6E2B35]' : 'bg-[#EBDAD2]/80'
               }`}
             />
           </div>
@@ -162,7 +162,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                       type="text"
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#4A1D24] focus:ring-3 focus:ring-[#4A1D24]/15 outline-none text-sm font-medium"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] focus:ring-3 focus:ring-[#6E2B35]/15 outline-none text-sm font-medium"
                     />
                   </div>
                   <div>
@@ -173,7 +173,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                       type="text"
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#4A1D24] focus:ring-3 focus:ring-[#4A1D24]/15 outline-none text-sm font-medium"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] focus:ring-3 focus:ring-[#6E2B35]/15 outline-none text-sm font-medium"
                     />
                   </div>
                 </div>
@@ -191,7 +191,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                       const c = COUNTRIES.find((x) => x.code === next)
                       if (c?.regions?.[0]) setRegion(c.regions[0])
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#4A1D24] outline-none text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-sm font-medium"
                   >
                     {COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -209,7 +209,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#4A1D24] outline-none text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-sm font-medium"
                   >
                     {ROLES.map((r, idx) => (
                       <option key={idx} value={r[lang]}>
@@ -226,7 +226,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                   </label>
                   <div
                     onClick={() => setSpecOpen(!specOpen)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#4A1D24] text-sm font-semibold text-slate-800 flex items-center justify-between cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#6E2B35] text-sm font-semibold text-slate-800 flex items-center justify-between cursor-pointer"
                   >
                     <span>{specialty}</span>
                     <Search className="w-4 h-4 text-slate-400" />
@@ -254,7 +254,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                             setSpecOpen(false)
                             setSpecQuery('')
                           }}
-                          className="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#F5ECE8] hover:text-[#4A1D24] transition cursor-pointer"
+                          className="w-full text-start px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#F5ECE8] hover:text-[#6E2B35] transition cursor-pointer"
                         >
                           {s[lang]}
                         </button>
@@ -266,7 +266,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white font-bold text-sm shadow-lg shadow-[#4A1D24]/15 transition flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-bold text-sm shadow-lg shadow-[#6E2B35]/15 transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>{isAr ? 'متابعة لإعداد العيادة' : 'Continue'}</span>
                   {isAr ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
@@ -296,7 +296,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                       value={clinicName}
                       onChange={(e) => setClinicName(e.target.value)}
                       placeholder={isAr ? 'مثال: عيادة الرعاية الذكية' : 'e.g. Smart Care Clinic'}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#4A1D24] outline-none text-sm font-medium"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-sm font-medium"
                     />
                   </div>
                 </div>
@@ -308,7 +308,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#4A1D24] outline-none text-sm font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-sm font-medium"
                   >
                     {selectedCountry.regions.map((reg) => (
                       <option key={reg} value={reg}>
@@ -330,7 +330,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                         onClick={() => setTeamSize(sz.id)}
                         className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                           teamSize === sz.id
-                            ? 'bg-[#4A1D24] text-white border-[#4A1D24] shadow-sm'
+                            ? 'bg-[#6E2B35] text-white border-[#6E2B35] shadow-sm'
                             : 'bg-white text-slate-700 border-slate-200 hover:border-[#C29B8D]'
                         }`}
                       >
@@ -341,7 +341,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-[#F5ECE8]/90 border border-[#DFC9BF]/80 flex items-start gap-2.5 text-xs text-slate-600">
-                  <ShieldCheck className="w-4 h-4 text-[#4A1D24] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-[#6E2B35] shrink-0 mt-0.5" />
                   <span>
                     {isAr
                       ? 'تُربط الجلسات بأكواد مرجعية للعيادة فقط دون تخزين بيانات تعريفية للمرضى وفقاً لسياسة الخصوصية.'
@@ -353,7 +353,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                   type="button"
                   disabled={submitting}
                   onClick={finishOnboarding}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white font-bold text-sm shadow-lg shadow-[#4A1D24]/15 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-bold text-sm shadow-lg shadow-[#6E2B35]/15 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   <span>
                     {submitting
@@ -375,16 +375,16 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
         <div className="lg:col-span-6">
           <div className="relative rounded-[2rem] bg-gradient-to-br from-[#E9E4F5] via-[#F2E7E3] to-[#EAD8D2] p-8 sm:p-12 min-h-[470px] flex items-center justify-center overflow-hidden border border-[#DFC9BF] shadow-inner">
             {/* Decorative Stethoscope-inspired Curves */}
-            <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full border-[26px] border-[#4A1D24]/10 pointer-events-none" />
-            <div className="absolute -bottom-24 -left-16 w-80 h-80 rounded-full border-[26px] border-[#4A1D24]/10 pointer-events-none" />
+            <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full border-[26px] border-[#6E2B35]/10 pointer-events-none" />
+            <div className="absolute -bottom-24 -left-16 w-80 h-80 rounded-full border-[26px] border-[#6E2B35]/10 pointer-events-none" />
 
             {/* Live Clinician Badge Card */}
-            <div className="relative z-10 w-full max-w-[300px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-[#4A1D24]/15 border border-white px-7 pt-6 pb-9 text-center transition-all duration-300">
+            <div className="relative z-10 w-full max-w-[300px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-[#6E2B35]/15 border border-white px-7 pt-6 pb-9 text-center transition-all duration-300">
               {/* Badge Lanyard Slot */}
-              <div className="w-16 h-3 rounded-full bg-[#EADCD5] mx-auto mb-7 border border-[#DFC9BF]/70" />
+              <div className="w-16 h-3 rounded-full bg-[#F1E5DF] mx-auto mb-7 border border-[#DFC9BF]/70" />
 
               {/* Avatar Circle */}
-              <div className="w-16 h-16 rounded-full bg-[#4A1D24] text-white font-extrabold text-2xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-[#4A1D24]/25">
+              <div className="w-16 h-16 rounded-full bg-[#6E2B35] text-white font-extrabold text-2xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-[#6E2B35]/25">
                 {avatarLetter}
               </div>
 
@@ -392,7 +392,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
               <h2 className="text-xl font-extrabold text-slate-900 leading-snug">
                 {fullName}
               </h2>
-              <p className="text-xs font-bold text-[#4A1D24] mt-1.5 px-2">
+              <p className="text-xs font-bold text-[#6E2B35] mt-1.5 px-2">
                 {specialty}
               </p>
               <p className="text-xs text-slate-500 mt-1">
@@ -404,7 +404,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                 <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
                   {selectedCountry.flag} {region}
                 </span>
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F6EEEA] text-[#4A1D24]">
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F6EEEA] text-[#6E2B35]">
                   {isAr ? `فريق: ${teamSize}` : `Team: ${teamSize}`}
                 </span>
               </div>

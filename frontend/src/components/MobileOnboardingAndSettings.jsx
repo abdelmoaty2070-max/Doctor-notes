@@ -85,14 +85,14 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF6F2] flex flex-col justify-between p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-[#FCF9F6] flex flex-col justify-between p-6 relative overflow-hidden">
       {/* Subtle decorative curves like Heidi mobile walkthrough */}
       <div className="absolute -top-24 -end-24 w-72 h-72 rounded-full border-[22px] border-[#DFC9BF]/45 pointer-events-none" />
       <div className="absolute -bottom-28 -start-20 w-80 h-80 rounded-full border-[22px] border-[#DFC9BF]/45 pointer-events-none" />
 
       {/* Top Row: Brand Emblem + Language + Skip (X) */}
       <div className="relative z-10 flex items-center justify-between">
-        <div className="w-10 h-10 rounded-2xl bg-[#EADCD5] text-[#4A1D24] flex items-center justify-center font-extrabold text-sm border border-[#DFC9BF]">
+        <div className="w-10 h-10 rounded-2xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center font-extrabold text-sm border border-[#DFC9BF]">
           DN
         </div>
 
@@ -100,7 +100,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
           <button
             type="button"
             onClick={onToggleLang}
-            className="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#4A1D24] flex items-center gap-1 cursor-pointer"
+            className="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#6E2B35] flex items-center gap-1 cursor-pointer"
           >
             <Globe className="w-3.5 h-3.5" />
             <span>{isAr ? 'EN' : 'عربي'}</span>
@@ -120,7 +120,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
       {/* Center Content: 4 Walkthrough Slides -> Final Profile & Security Slide (Matches Photo 1-5) */}
       {slide < 4 ? (
         <div className="relative z-10 my-auto py-8 max-w-md mx-auto w-full">
-          <div className="w-14 h-14 rounded-full bg-[#4A1D24] text-white flex items-center justify-center mb-7 shadow-lg shadow-[#4A1D24]/15">
+          <div className="w-14 h-14 rounded-full bg-[#6E2B35] text-white flex items-center justify-center mb-7 shadow-lg shadow-[#6E2B35]/15">
             <Mic className="w-6 h-6" />
           </div>
 
@@ -140,7 +140,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
                 type="button"
                 onClick={() => setSlide(idx)}
                 className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${
-                  slide === idx ? 'bg-[#4A1D24] scale-110' : 'bg-slate-300'
+                  slide === idx ? 'bg-[#6E2B35] scale-110' : 'bg-slate-300'
                 }`}
               />
             ))}
@@ -148,7 +148,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
         </div>
       ) : (
         <div className="relative z-10 my-auto py-4 max-w-md mx-auto w-full">
-          <div className="w-14 h-14 rounded-2xl bg-[#EADCD5] text-[#4A1D24] flex items-center justify-center mb-5">
+          <div className="w-14 h-14 rounded-2xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center mb-5">
             <Lock className="w-7 h-7" />
           </div>
 
@@ -170,7 +170,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
                 type="text"
                 value={doctorName}
                 onChange={(e) => setDoctorName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#4A1D24]"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#6E2B35]"
               />
             </div>
 
@@ -206,7 +206,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
 
             {showPinSetup && (
               <div className="pt-2">
-                <label className="block text-[11px] font-bold text-[#4A1D24] mb-1">
+                <label className="block text-[11px] font-bold text-[#6E2B35] mb-1">
                   {isAr ? 'اختر رمز مرور من 4 أرقام (PIN):' : 'Set 4-digit PIN passcode:'}
                 </label>
                 <input
@@ -230,7 +230,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
           <button
             type="button"
             onClick={() => setSlide(slide + 1)}
-            className="w-full py-4 rounded-2xl bg-[#4A1D24] hover:bg-[#38141A] text-white font-extrabold text-base shadow-lg shadow-[#4A1D24]/15 transition cursor-pointer"
+            className="w-full py-4 rounded-2xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-base shadow-lg shadow-[#6E2B35]/15 transition cursor-pointer"
           >
             {slide === 3
               ? isAr
@@ -245,7 +245,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
             <button
               type="button"
               onClick={() => completeLogin(pinInput)}
-              className="w-full py-4 rounded-2xl bg-[#4A1D24] hover:bg-[#38141A] text-white font-extrabold text-sm shadow-lg shadow-[#4A1D24]/15 transition cursor-pointer"
+              className="w-full py-4 rounded-2xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-sm shadow-lg shadow-[#6E2B35]/15 transition cursor-pointer"
             >
               {isAr ? 'الدخول السريع إلى الجلسات' : 'Enter Clinical Sessions'}
             </button>
@@ -254,7 +254,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
               <button
                 type="button"
                 onClick={() => setShowPinSetup(true)}
-                className="w-full py-3.5 rounded-2xl bg-[#EADCD5]/90 hover:bg-[#E2CFC6] text-[#4A1D24] font-bold text-sm transition cursor-pointer"
+                className="w-full py-3.5 rounded-2xl bg-[#F1E5DF]/90 hover:bg-[#EBDAD2] text-[#6E2B35] font-bold text-sm transition cursor-pointer"
               >
                 {isAr ? 'تعيين رمز قفل سريع (PIN)' : 'Set passcode'}
               </button>
@@ -318,9 +318,9 @@ export function MobileSettingsScreen({
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF6F2] pb-10">
+    <div className="min-h-screen bg-[#FCF9F6] pb-10">
       {/* Top Bar matching Photo 7 */}
-      <div className="sticky top-0 z-20 bg-[#FAF6F2]/90 backdrop-blur-md px-5 py-4 flex items-center gap-3">
+      <div className="sticky top-0 z-20 bg-[#FCF9F6]/90 backdrop-blur-md px-5 py-4 flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
@@ -337,7 +337,7 @@ export function MobileSettingsScreen({
         {/* Doctor Profile Card */}
         <div className="bg-white rounded-3xl p-4 border border-slate-200/70 shadow-2xs space-y-3">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-full bg-[#EADCD5] text-[#4A1D24] font-extrabold text-sm flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-[#F1E5DF] text-[#6E2B35] font-extrabold text-sm flex items-center justify-center">
               {initials || 'DR'}
             </div>
             <div>
@@ -359,7 +359,7 @@ export function MobileSettingsScreen({
           <div className="bg-white rounded-3xl border border-slate-200/70 divide-y divide-slate-100 overflow-hidden">
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Mic className="w-4 h-4 text-[#4A1D24]" />
+                <Mic className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'صلاحية الميكروفون' : 'Microphone permissions'}
@@ -374,7 +374,7 @@ export function MobileSettingsScreen({
 
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Lock className="w-4 h-4 text-[#4A1D24]" />
+                <Lock className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'قفل التطبيق برمز سري (PIN)' : 'PIN unlock'}
@@ -388,7 +388,7 @@ export function MobileSettingsScreen({
                 type="button"
                 onClick={togglePin}
                 className={`w-12 h-7 rounded-full p-1 transition cursor-pointer ${
-                  pinEnabled ? 'bg-[#4A1D24]' : 'bg-slate-200'
+                  pinEnabled ? 'bg-[#6E2B35]' : 'bg-slate-200'
                 }`}
               >
                 <span
@@ -401,7 +401,7 @@ export function MobileSettingsScreen({
 
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Sun className="w-4 h-4 text-[#4A1D24]" />
+                <Sun className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'إبقاء الشاشة مضاءة' : 'Keep screen awake'}
@@ -417,7 +417,7 @@ export function MobileSettingsScreen({
                 type="button"
                 onClick={() => setKeepAwake(!keepAwake)}
                 className={`w-12 h-7 rounded-full p-1 transition cursor-pointer ${
-                  keepAwake ? 'bg-[#4A1D24]' : 'bg-slate-200'
+                  keepAwake ? 'bg-[#6E2B35]' : 'bg-slate-200'
                 }`}
               >
                 <span
@@ -438,7 +438,7 @@ export function MobileSettingsScreen({
           <div className="bg-white rounded-3xl border border-slate-200/70 divide-y divide-slate-100 overflow-hidden">
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <FileText className="w-4 h-4 text-[#4A1D24]" />
+                <FileText className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'القالب الافتراضي' : 'Note template'}
@@ -450,7 +450,7 @@ export function MobileSettingsScreen({
 
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Sliders className="w-4 h-4 text-[#4A1D24]" />
+                <Sliders className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'أسلوب الصياغة (Voice)' : 'Clinical Voice'}
@@ -469,7 +469,7 @@ export function MobileSettingsScreen({
               <button
                 type="button"
                 onClick={() => setVoiceStyle((v) => (v === 'Balanced' ? 'Concise' : 'Balanced'))}
-                className="text-xs font-bold text-[#4A1D24] cursor-pointer"
+                className="text-xs font-bold text-[#6E2B35] cursor-pointer"
               >
                 {isAr ? 'تبديل' : 'Switch'}
               </button>
@@ -477,7 +477,7 @@ export function MobileSettingsScreen({
 
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Sparkles className="w-4 h-4 text-[#4A1D24]" />
+                <Sparkles className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'محرك المعالجة' : 'Scribe Engine'}
@@ -491,7 +491,7 @@ export function MobileSettingsScreen({
 
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Languages className="w-4 h-4 text-[#4A1D24]" />
+                <Languages className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'لهجة الحوار الافتراضية' : 'Input dialect'}
@@ -499,7 +499,7 @@ export function MobileSettingsScreen({
                   <select
                     value={defaultDialect}
                     onChange={(e) => setDefaultDialect(e.target.value)}
-                    className="text-xs text-[#4A1D24] font-bold bg-transparent outline-none mt-0.5"
+                    className="text-xs text-[#6E2B35] font-bold bg-transparent outline-none mt-0.5"
                   >
                     {['المصرية', 'العراقية', 'السعودية', 'الخليجية', 'الشامية', 'العربية الفصحى', 'English'].map(
                       (d) => (
@@ -519,7 +519,7 @@ export function MobileSettingsScreen({
               className="w-full p-4 flex items-center justify-between text-start cursor-pointer hover:bg-slate-50"
             >
               <div className="flex items-center gap-3">
-                <Globe className="w-4 h-4 text-[#4A1D24]" />
+                <Globe className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'لغة واجهة التطبيق' : 'App interface language'}
@@ -544,7 +544,7 @@ export function MobileSettingsScreen({
               className="w-full p-4 flex items-center justify-between text-start cursor-pointer hover:bg-slate-50"
             >
               <div className="flex items-center gap-3">
-                <ShieldCheck className="w-4 h-4 text-[#4A1D24]" />
+                <ShieldCheck className="w-4 h-4 text-[#6E2B35]" />
                 <div>
                   <p className="text-sm font-bold text-slate-800">
                     {isAr ? 'سياسة الخصوصية وحذف الجلسات (14 يوماً)' : 'Privacy Policy (14-Day Auto-Delete)'}

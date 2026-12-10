@@ -145,7 +145,7 @@ export default function App() {
               <span>{lang === 'ar' ? 'العودة لعرض سطح المكتب' : 'Back to Desktop View'}</span>
             </button>
           )}
-          <div className={mobilePreviewOnDesktop ? 'w-[390px] max-h-[820px] rounded-[2.5rem] border-[8px] border-slate-800 overflow-y-auto shadow-2xl bg-[#FAF6F2]' : ''}>
+          <div className={mobilePreviewOnDesktop ? 'w-[390px] max-h-[820px] rounded-[2.5rem] border-[8px] border-slate-800 overflow-y-auto shadow-2xl bg-[#FCF9F6]' : ''}>
             <MobileWalkthrough
               lang={lang}
               onToggleLang={toggleLang}
@@ -205,7 +205,7 @@ export default function App() {
       <div className={mobilePreviewOnDesktop ? 'min-h-screen bg-slate-900 py-5 flex flex-col items-center justify-center' : ''}>
         {mobilePreviewOnDesktop && (
           <div className="mb-3 flex items-center gap-3">
-            <span className="text-xs font-bold text-[#EADCD5]">
+            <span className="text-xs font-bold text-[#F1E5DF]">
               {lang === 'ar' ? 'معاينة تطبيق الأندرويد / الجوال' : 'Android Mobile App Preview'}
             </span>
             <button
@@ -213,7 +213,7 @@ export default function App() {
               onClick={() => setMobilePreviewOnDesktop(false)}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-xs font-extrabold cursor-pointer shadow-sm"
             >
-              <Monitor className="w-3.5 h-3.5 text-[#4A1D24]" />
+              <Monitor className="w-3.5 h-3.5 text-[#6E2B35]" />
               <span>{lang === 'ar' ? 'عرض سطح المكتب الكامل' : 'Full Desktop Workspace'}</span>
             </button>
           </div>
@@ -222,7 +222,7 @@ export default function App() {
         <div
           className={
             mobilePreviewOnDesktop
-              ? 'w-[395px] h-[810px] rounded-[2.6rem] border-[10px] border-slate-800 overflow-y-auto shadow-2xl bg-[#FAF6F2] relative [transform:translateZ(0)]'
+              ? 'w-[395px] h-[810px] rounded-[2.6rem] border-[10px] border-slate-800 overflow-y-auto shadow-2xl bg-[#FCF9F6] relative [transform:translateZ(0)]'
               : ''
           }
         >
@@ -255,13 +255,13 @@ export default function App() {
   ]
 
   return (
-    <div className="h-screen bg-[#FAF6F2] flex flex-col md:flex-row overflow-hidden">
+    <div className="h-screen bg-[#FCF9F6] flex flex-col md:flex-row overflow-hidden">
       {/* Column 1: Slim Icon Rail */}
-      <nav className="no-print w-full md:w-20 bg-[#F2EAE3] border-b md:border-b-0 md:border-e border-[#DFC9BF]/70 px-3 py-3 flex md:flex-col items-center justify-between gap-2 shrink-0">
+      <nav className="no-print w-full md:w-20 bg-[#F7F0EA] border-b md:border-b-0 md:border-e border-[#DFC9BF]/70 px-3 py-3 flex md:flex-col items-center justify-between gap-2 shrink-0">
         <div className="flex md:flex-col items-center gap-2.5">
           <div
             title={`${doctor.name} — ${doctor.clinic}`}
-            className="w-10 h-10 rounded-full bg-[#E2CFC6] text-[#4A1D24] font-extrabold text-sm flex items-center justify-center border border-[#CFAFA3]/70 shadow-2xs"
+            className="w-10 h-10 rounded-full bg-[#EBDAD2] text-[#6E2B35] font-extrabold text-sm flex items-center justify-center border border-[#CFAFA3]/70 shadow-2xs"
           >
             {avatarChar}
           </div>
@@ -273,7 +273,7 @@ export default function App() {
               setActiveNav('scribe')
             }}
             title={t.newSession}
-            className="w-10 h-10 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white flex items-center justify-center shadow-sm transition cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white flex items-center justify-center shadow-sm transition cursor-pointer"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -290,8 +290,8 @@ export default function App() {
                 onClick={() => setActiveNav(item.id)}
                 className={`relative w-14 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
                   active
-                    ? 'bg-[#4A1D24] text-white shadow-sm shadow-[#4A1D24]/15'
-                    : 'text-slate-600 hover:bg-[#EADCD5]/80 hover:text-[#4A1D24]'
+                    ? 'bg-[#6E2B35] text-white shadow-sm shadow-[#6E2B35]/15'
+                    : 'text-slate-600 hover:bg-[#F1E5DF]/80 hover:text-[#6E2B35]'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -299,7 +299,7 @@ export default function App() {
                 {item.badge > 0 && (
                   <span
                     className={`absolute top-1 end-1.5 min-w-4 h-4 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center ${
-                      active ? 'bg-white text-[#4A1D24]' : 'bg-[#6E2A35] text-white'
+                      active ? 'bg-white text-[#6E2B35]' : 'bg-[#8C3B47] text-white'
                     }`}
                   >
                     {item.badge}
@@ -316,7 +316,7 @@ export default function App() {
             type="button"
             onClick={() => setMobilePreviewOnDesktop(true)}
             title={lang === 'ar' ? 'معاينة شكل تطبيق الأندرويد / الجوال' : 'Preview Android Mobile App'}
-            className="p-2 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#4A1D24] border border-[#DFC9BF] transition cursor-pointer shadow-2xs"
+            className="p-2 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#6E2B35] border border-[#DFC9BF] transition cursor-pointer shadow-2xs"
           >
             <Smartphone className="w-4 h-4" />
           </button>
@@ -325,7 +325,7 @@ export default function App() {
             type="button"
             onClick={() => setSettingsModalTab('emr')}
             title={lang === 'ar' ? 'الربط مع أنظمة المستشفيات EMR والإعدادات' : 'EMR Integrations & Settings'}
-            className="p-2 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#4A1D24] border border-[#DFC9BF] transition cursor-pointer shadow-2xs"
+            className="p-2 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#6E2B35] border border-[#DFC9BF] transition cursor-pointer shadow-2xs"
           >
             <Blocks className="w-4 h-4" />
           </button>
@@ -334,7 +334,7 @@ export default function App() {
             type="button"
             onClick={toggleLang}
             title="Switch Language / تغيير اللغة"
-            className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#4A1D24] border border-[#DFC9BF] text-[10px] font-extrabold flex items-center gap-1 cursor-pointer shadow-2xs"
+            className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#6E2B35] border border-[#DFC9BF] text-[10px] font-extrabold flex items-center gap-1 cursor-pointer shadow-2xs"
           >
             <Globe className="w-3 h-3" />
             <span>{lang === 'ar' ? 'EN' : 'ع'}</span>

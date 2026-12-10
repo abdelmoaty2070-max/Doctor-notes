@@ -441,7 +441,7 @@ export default function MobileClinicalApp({
     const activeExtra = extraDocs.find((d) => d.id === resultTab)
 
     return (
-      <div className="min-h-screen bg-[#FAF6F2] flex flex-col justify-between relative">
+      <div className="min-h-screen bg-[#FCF9F6] flex flex-col justify-between relative">
         <input
           ref={fileInputRef}
           type="file"
@@ -458,7 +458,7 @@ export default function MobileClinicalApp({
               cleanupRecording()
               setScreen('home')
             }}
-            className="p-2 rounded-full hover:bg-slate-200/60 text-[#4A1D24] cursor-pointer"
+            className="p-2 rounded-full hover:bg-slate-200/60 text-[#6E2B35] cursor-pointer"
           >
             <BackIcon className="w-5 h-5" />
           </button>
@@ -470,7 +470,7 @@ export default function MobileClinicalApp({
               onClick={() => setShowMicDropdown(!showMicDropdown)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-200/50 cursor-pointer"
             >
-              <Mic className="w-3.5 h-3.5 text-[#4A1D24]" />
+              <Mic className="w-3.5 h-3.5 text-[#6E2B35]" />
               <span>{isAr ? 'ميكروفون الهاتف' : 'Device Mic'}</span>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
@@ -483,7 +483,7 @@ export default function MobileClinicalApp({
                   className="w-full px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-[#F5ECE8] flex items-center justify-between cursor-pointer"
                 >
                   <span>{isAr ? 'ميكروفون الهاتف الذكي' : 'Phone Microphone'}</span>
-                  <Mic className="w-4 h-4 text-[#4A1D24]" />
+                  <Mic className="w-4 h-4 text-[#6E2B35]" />
                 </button>
                 <button
                   type="button"
@@ -491,7 +491,7 @@ export default function MobileClinicalApp({
                   className="w-full px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-[#F5ECE8] flex items-center justify-between cursor-pointer border-t border-slate-100"
                 >
                   <span>{isAr ? 'رفع ملف صوتي' : 'Upload audio file'}</span>
-                  <Upload className="w-4 h-4 text-[#4A1D24]" />
+                  <Upload className="w-4 h-4 text-[#6E2B35]" />
                 </button>
               </div>
             )}
@@ -518,7 +518,7 @@ export default function MobileClinicalApp({
                 onClick={() => setCaptureMode('transcribe')}
                 className={`py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   captureMode === 'transcribe'
-                    ? 'bg-[#4A1D24] text-white shadow-xs'
+                    ? 'bg-[#6E2B35] text-white shadow-xs'
                     : 'text-slate-600'
                 }`}
               >
@@ -531,7 +531,7 @@ export default function MobileClinicalApp({
                 onClick={() => setCaptureMode('dictate')}
                 className={`py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                   captureMode === 'dictate'
-                    ? 'bg-[#4A1D24] text-white shadow-xs'
+                    ? 'bg-[#6E2B35] text-white shadow-xs'
                     : 'text-slate-600'
                 }`}
               >
@@ -542,7 +542,7 @@ export default function MobileClinicalApp({
 
             {/* Paused Banner matching Photo 21 ("Transcribing paused 00:19") */}
             {recState === 'paused' && (
-              <div className="-mx-5 mt-3 py-2.5 bg-[#EADCD5]/90 text-[#4A1D24] text-xs font-extrabold text-center">
+              <div className="-mx-5 mt-3 py-2.5 bg-[#F1E5DF]/90 text-[#6E2B35] text-xs font-extrabold text-center">
                 {isAr
                   ? `تم إيقاف التوثيق مؤقتاً ${formatTime(seconds)}`
                   : `Transcribing paused ${formatTime(seconds)}`}
@@ -576,7 +576,7 @@ export default function MobileClinicalApp({
                     <button
                       type="button"
                       onClick={stopAndGenerate}
-                      className="relative z-10 w-36 h-36 rounded-full bg-[#4A1D24] active:scale-95 text-white shadow-xl shadow-[#4A1D24]/25 flex items-center justify-center cursor-pointer"
+                      className="relative z-10 w-36 h-36 rounded-full bg-[#6E2B35] active:scale-95 text-white shadow-xl shadow-[#6E2B35]/25 flex items-center justify-center cursor-pointer"
                     >
                       <Square className="w-11 h-11 fill-white rounded-sm" />
                     </button>
@@ -585,7 +585,7 @@ export default function MobileClinicalApp({
                   <button
                     type="button"
                     onClick={pauseRecording}
-                    className="mt-7 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#EADCD5] text-[#4A1D24] text-xs font-extrabold cursor-pointer"
+                    className="mt-7 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F1E5DF] text-[#6E2B35] text-xs font-extrabold cursor-pointer"
                   >
                     <Pause className="w-3.5 h-3.5 fill-current" />
                     <span>{isAr ? 'إيقاف مؤقت' : 'Pause'}</span>
@@ -602,7 +602,7 @@ export default function MobileClinicalApp({
                       onClick={resumeRecording}
                       className="w-26 h-26 rounded-full bg-white border-2 border-slate-200 text-slate-800 flex items-center justify-center shadow-sm active:scale-95 cursor-pointer"
                     >
-                      <Mic className="w-9 h-9 text-[#4A1D24]" />
+                      <Mic className="w-9 h-9 text-[#6E2B35]" />
                     </button>
                     <span className="text-sm font-extrabold text-slate-800">
                       {isAr ? 'استئناف' : 'Resume'}
@@ -613,7 +613,7 @@ export default function MobileClinicalApp({
                     <button
                       type="button"
                       onClick={stopAndGenerate}
-                      className="w-26 h-26 rounded-full bg-[#4A1D24] text-white flex items-center justify-center shadow-lg shadow-[#4A1D24]/20 active:scale-95 cursor-pointer"
+                      className="w-26 h-26 rounded-full bg-[#6E2B35] text-white flex items-center justify-center shadow-lg shadow-[#6E2B35]/20 active:scale-95 cursor-pointer"
                     >
                       <FileText className="w-9 h-9" />
                     </button>
@@ -652,7 +652,7 @@ export default function MobileClinicalApp({
                   onClick={() => setShowTemplateSheet(true)}
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/90 text-xs font-bold text-slate-800 shadow-2xs cursor-pointer"
                 >
-                  <FileText className="w-3.5 h-3.5 text-[#4A1D24]" />
+                  <FileText className="w-3.5 h-3.5 text-[#6E2B35]" />
                   <span>
                     {captureMode === 'dictate'
                       ? isAr
@@ -670,7 +670,7 @@ export default function MobileClinicalApp({
                   className="p-2 rounded-xl bg-white border border-slate-200/90 text-slate-700 shadow-2xs cursor-pointer"
                   title={dialect}
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-[#4A1D24]" />
+                  <SlidersHorizontal className="w-4 h-4 text-[#6E2B35]" />
                 </button>
 
                 <button
@@ -694,7 +694,7 @@ export default function MobileClinicalApp({
                       }}
                       className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
                         dialect === d
-                          ? 'bg-[#4A1D24] text-white'
+                          ? 'bg-[#6E2B35] text-white'
                           : 'bg-white border border-slate-200 text-slate-600'
                       }`}
                     >
@@ -709,7 +709,7 @@ export default function MobileClinicalApp({
                 value={contextNotes}
                 onChange={(e) => setContextNotes(e.target.value)}
                 placeholder={isAr ? 'إضافة معطيات الحالة (Add context)...' : 'Add context...'}
-                className="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 text-xs text-slate-700 outline-none focus:border-[#4A1D24]"
+                className="w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 text-xs text-slate-700 outline-none focus:border-[#6E2B35]"
               />
             </div>
           </div>
@@ -730,7 +730,7 @@ export default function MobileClinicalApp({
               <div className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-3">
                 <span>{new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}</span>
                 <span>⏱ {formatTime(seconds)}</span>
-                <span className="text-[#4A1D24] font-bold">{dialect}</span>
+                <span className="text-[#6E2B35] font-bold">{dialect}</span>
               </div>
 
               {/* Tabs Row: Transcript | SOAP Note | + */}
@@ -788,7 +788,7 @@ export default function MobileClinicalApp({
             <div className="flex-1 overflow-y-auto my-4">
               {recState === 'processing' || generatingDoc ? (
                 <div className="py-20 text-center flex flex-col items-center justify-center gap-3">
-                  <Loader2 className="w-8 h-8 text-[#4A1D24] animate-spin" />
+                  <Loader2 className="w-8 h-8 text-[#6E2B35] animate-spin" />
                   <p className="text-sm font-extrabold text-slate-800">
                     {isAr ? 'جاري تحليل الحوار الطبي...' : 'Analysing transcript...'}
                   </p>
@@ -822,7 +822,7 @@ export default function MobileClinicalApp({
               ) : (
                 <div className="print-sheet space-y-3">
                   <div className="p-3.5 rounded-2xl bg-[#F5ECE8]/80 border border-[#DFC9BF]/80">
-                    <span className="text-[10px] font-extrabold text-[#4A1D24] block mb-1">
+                    <span className="text-[10px] font-extrabold text-[#6E2B35] block mb-1">
                       {isAr ? 'الملخص الإكلينيكي' : 'Clinical Summary'}
                     </span>
                     <input
@@ -841,7 +841,7 @@ export default function MobileClinicalApp({
                   ].map((sec) => (
                     <div key={sec.k} className="bg-white rounded-2xl border border-slate-200/80 p-3.5">
                       <div className="flex items-center gap-2 mb-1.5">
-                        <span className="w-5 h-5 rounded-md bg-[#EADCD5] text-[#4A1D24] text-[11px] font-extrabold flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-md bg-[#F1E5DF] text-[#6E2B35] text-[11px] font-extrabold flex items-center justify-center">
                           {sec.b}
                         </span>
                         <span className="text-xs font-extrabold text-slate-800">{sec.t}</span>
@@ -858,13 +858,13 @@ export default function MobileClinicalApp({
                   {/* Medications Rx */}
                   <div className="bg-white rounded-2xl border border-[#DFC9BF] p-3.5">
                     <div className="flex items-center gap-1.5 mb-2.5 text-xs font-extrabold text-slate-900">
-                      <Pill className="w-4 h-4 text-[#4A1D24]" />
+                      <Pill className="w-4 h-4 text-[#6E2B35]" />
                       <span>{isAr ? 'الأدوية الموصوفة (Rx)' : 'Medications (Rx)'}</span>
                     </div>
                     <div className="space-y-1.5">
                       {(soap.medications || []).map((m, idx) => (
                         <div key={idx} className="flex items-center gap-2 bg-slate-50 px-2.5 py-2 rounded-xl">
-                          <span className="text-[11px] font-bold text-[#4A1D24]">{idx + 1}.</span>
+                          <span className="text-[11px] font-bold text-[#6E2B35]">{idx + 1}.</span>
                           <input
                             type="text"
                             value={m}
@@ -905,7 +905,7 @@ export default function MobileClinicalApp({
                           setSoap((p) => ({ ...p, medications: [...(p.medications || []), newMed.trim()] }))
                           setNewMed('')
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-[#4A1D24] text-white text-xs font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#6E2B35] text-white text-xs font-bold cursor-pointer"
                       >
                         +
                       </button>
@@ -921,7 +921,7 @@ export default function MobileClinicalApp({
                 <button
                   type="button"
                   onClick={resumeRecording}
-                  className="flex-1 py-3.5 rounded-2xl bg-[#4A1D24] hover:bg-[#38141A] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-[#4A1D24]/15 cursor-pointer"
+                  className="flex-1 py-3.5 rounded-2xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-[#6E2B35]/15 cursor-pointer"
                 >
                   <AudioLines className="w-4 h-4" />
                   <span>{isAr ? 'استئناف التسجيل' : 'Resume'}</span>
@@ -944,7 +944,7 @@ export default function MobileClinicalApp({
                 <button
                   type="button"
                   onClick={onOpenPrivacy}
-                  className="underline text-[#4A1D24] cursor-pointer"
+                  className="underline text-[#6E2B35] cursor-pointer"
                 >
                   {isAr ? 'الخصوصية' : 'Privacy'}
                 </button>
@@ -980,7 +980,7 @@ export default function MobileClinicalApp({
                     <span className="text-xs font-bold text-slate-800">
                       {isAr ? tpl.titleAr : tpl.titleEn}
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EADCD5] text-[#4A1D24]">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F1E5DF] text-[#6E2B35]">
                       {tpl.type}
                     </span>
                   </button>
@@ -998,12 +998,12 @@ export default function MobileClinicalApp({
   // Matches Heidi Android Photo 6 & Photo 11
   // ============================================================================
   return (
-    <div className="min-h-screen bg-[#FAF6F2] flex flex-col justify-between pb-20 relative">
+    <div className="min-h-screen bg-[#FCF9F6] flex flex-col justify-between pb-20 relative">
       {bottomTab === 'scribe' ? (
         <div className="flex-1 px-5 pt-5">
           {/* Top Utility Icons Pill matching Photo 6 */}
           <div className="flex items-center justify-between mb-5">
-            <div className="w-9 h-9 rounded-full bg-white border border-slate-200/90 text-[#4A1D24] font-extrabold text-xs flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-full bg-white border border-slate-200/90 text-[#6E2B35] font-extrabold text-xs flex items-center justify-center shadow-2xs">
               DN
             </div>
 
@@ -1040,7 +1040,7 @@ export default function MobileClinicalApp({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isAr ? 'بحث بكود المريض أو الملخص...' : 'Search by patient ID or summary...'}
-                className="w-full px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs outline-none focus:border-[#4A1D24]"
+                className="w-full px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs outline-none focus:border-[#6E2B35]"
               />
             </div>
           )}
@@ -1054,7 +1054,7 @@ export default function MobileClinicalApp({
               onClick={openNewEncounter}
               className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs flex items-center gap-3.5 cursor-pointer active:scale-[0.99] transition"
             >
-              <div className="w-11 h-11 rounded-full bg-[#EADCD5] text-[#4A1D24] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-full bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center shrink-0">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
@@ -1077,7 +1077,7 @@ export default function MobileClinicalApp({
                   onClick={() => openExistingSession(s)}
                   className="w-full bg-white rounded-3xl p-4 border border-slate-200/75 shadow-2xs flex items-center gap-3.5 text-start cursor-pointer active:scale-[0.99] transition"
                 >
-                  <div className="w-11 h-11 rounded-full bg-[#F6EEEA] text-[#4A1D24] border border-[#EADCD5] font-mono font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[#F6EEEA] text-[#6E2B35] border border-[#F1E5DF] font-mono font-extrabold text-[11px] flex items-center justify-center shrink-0">
                     ID
                   </div>
                   <div className="min-w-0 flex-1">
@@ -1103,7 +1103,7 @@ export default function MobileClinicalApp({
           <button
             type="button"
             onClick={openNewEncounter}
-            className="fixed bottom-22 end-6 z-30 w-15 h-15 rounded-full bg-[#4A1D24] hover:bg-[#38141A] active:scale-95 text-white shadow-xl shadow-[#4A1D24]/25 flex items-center justify-center transition cursor-pointer"
+            className="fixed bottom-22 end-6 z-30 w-15 h-15 rounded-full bg-[#6E2B35] hover:bg-[#582029] active:scale-95 text-white shadow-xl shadow-[#6E2B35]/25 flex items-center justify-center transition cursor-pointer"
             title={isAr ? 'جلسة جديدة' : 'New session'}
           >
             <Plus className="w-7 h-7" />
@@ -1126,7 +1126,7 @@ export default function MobileClinicalApp({
           <div
             className={`px-5 py-1.5 rounded-full transition ${
               bottomTab === 'scribe'
-                ? 'bg-[#EADCD5] text-[#4A1D24]'
+                ? 'bg-[#F1E5DF] text-[#6E2B35]'
                 : 'text-slate-500'
             }`}
           >
@@ -1134,7 +1134,7 @@ export default function MobileClinicalApp({
           </div>
           <span
             className={`text-[11px] font-extrabold ${
-              bottomTab === 'scribe' ? 'text-[#4A1D24]' : 'text-slate-500'
+              bottomTab === 'scribe' ? 'text-[#6E2B35]' : 'text-slate-500'
             }`}
           >
             {isAr ? 'الموثّق' : 'Scribe'}
@@ -1149,7 +1149,7 @@ export default function MobileClinicalApp({
           <div
             className={`px-5 py-1.5 rounded-full transition ${
               bottomTab === 'evidence'
-                ? 'bg-[#EADCD5] text-[#4A1D24]'
+                ? 'bg-[#F1E5DF] text-[#6E2B35]'
                 : 'text-slate-500'
             }`}
           >
@@ -1157,7 +1157,7 @@ export default function MobileClinicalApp({
           </div>
           <span
             className={`text-[11px] font-extrabold ${
-              bottomTab === 'evidence' ? 'text-[#4A1D24]' : 'text-slate-500'
+              bottomTab === 'evidence' ? 'text-[#6E2B35]' : 'text-slate-500'
             }`}
           >
             {isAr ? 'الدليل الطبي' : 'Evidence'}
