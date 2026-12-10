@@ -296,6 +296,7 @@ export default function MobileClinicalApp({
 
     const formData = new FormData()
     formData.append('doctor_name', doctor.name)
+    formData.append('doctor_email', doctor.email || '')
     formData.append('specialty', doctor.specialty)
     formData.append('dialect', dialect)
     formData.append('context_notes', contextNotes)

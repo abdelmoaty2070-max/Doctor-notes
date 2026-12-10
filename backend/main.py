@@ -22,6 +22,8 @@ from backend.db import (
     db_register_doctor,
     db_update_doctor_login,
     db_list_all_doctors,
+    db_count_doctor_sessions,
+    db_set_doctor_plan,
     verify_password,
     _public_doctor_dict,
     parse_device_slots,
@@ -74,6 +76,15 @@ class VerifyDeviceRequest(BaseModel):
 class AdminUnlockDeviceRequest(BaseModel):
     admin_password: str
     email: str
+
+
+class AdminSetPlanRequest(BaseModel):
+    admin_password: str
+    email: str
+    plan: str  # "free" | "pro"
+
+
+FREE_SESSION_LIMIT = 5
 
 
 class GoogleSyncRequest(BaseModel):
@@ -597,15 +608,56 @@ def admin_unlock_device(req: AdminUnlockDeviceRequest):
     return {"status": "unlocked", "email": req.email}
 
 
+@app.post("/api/admin/set-plan")
+def admin_set_plan(req: AdminSetPlanRequest):
+    if req.admin_password.strip() != ADMIN_SECRET:
+        raise HTTPException(status_code=401, detail="كلمة مرور الإدارة غير صحيحة")
+    db_set_doctor_plan(req.email, req.plan)
+    return {"status": "updated", "email": req.email, "plan": req.plan}
+
+
+@app.get("/api/usage")
+def get_usage(email: Optional[str] = None, doctor_name: Optional[str] = None):
+    plan = "free"
+    resolved_name = doctor_name or ""
+    if email:
+        doc = db_find_doctor_by_email(email)
+        if doc:
+            plan = "pro" if (doc.get("role") or "").upper().startswith("PRO") else "free"
+            resolved_name = resolved_name or doc.get("name", "")
+    used = db_count_doctor_sessions(resolved_name)
+    return {
+        "plan": plan,
+        "used": used,
+        "limit": None if plan == "pro" else FREE_SESSION_LIMIT,
+        "remaining": None if plan == "pro" else max(0, FREE_SESSION_LIMIT - used),
+    }
+
+
 @app.post("/api/sessions/process")
 async def process_audio(
     audio: UploadFile = File(...),
     doctor_name: str = Form("د. السيد إبراهيم"),
+    doctor_email: str = Form(""),
     specialty: str = Form("جراحة قلب وأوعية دموية"),
     dialect: str = Form("المصرية"),
     context_notes: str = Form(""),
 ):
     start_ts = time.time()
+
+    # Enforce 5 free sessions cap for Free plan clinicians
+    is_pro = False
+    if doctor_email.strip():
+        doc = db_find_doctor_by_email(doctor_email)
+        if doc and (doc.get("role") or "").upper().startswith("PRO"):
+            is_pro = True
+    if not is_pro:
+        used_count = db_count_doctor_sessions(doctor_name)
+        if used_count >= FREE_SESSION_LIMIT:
+            raise HTTPException(
+                status_code=402,
+                detail=f"لقد استنفدت حد الباقة المجانية ({FREE_SESSION_LIMIT} جلسات مجانية). يرجى الترقية إلى الباقة الاحترافية (Pro) للاستمرار بعدد جلسات غير محدود.",
+            )
 
     api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
     if not api_key or api_key == "your_gemini_api_key_here":

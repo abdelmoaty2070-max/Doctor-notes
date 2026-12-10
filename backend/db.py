@@ -204,6 +204,8 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def _public_doctor_dict(row: Dict[str, Any]) -> Dict[str, Any]:
+    plan = (row.get("role") or "").strip()
+    is_pro = plan.upper().startswith("PRO")
     return {
         "id": row.get("id"),
         "name": row.get("name") or "",
@@ -213,12 +215,60 @@ def _public_doctor_dict(row: Dict[str, Any]) -> Dict[str, Any]:
         "clinic": row.get("clinic") or "",
         "country": row.get("country") or "",
         "region": row.get("region") or "",
-        "role": row.get("role") or "",
+        "role": plan or "FREE",
+        "plan": "pro" if is_pro else "free",
         "team_size": row.get("team_size") or "1",
         "device_label": row.get("device_label") or "",
         "created_at": row.get("created_at") or "",
         "last_login_at": row.get("last_login_at") or "",
     }
+
+
+def db_count_doctor_sessions(doctor_name: str) -> int:
+    clean_name = (doctor_name or "").strip()
+    if not clean_name:
+        return 0
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/sessions",
+                    params={"doctor_name": f"eq.{clean_name}", "select": "id"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200:
+                    return len(r.json())
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    cnt = conn.execute("SELECT COUNT(*) FROM sessions WHERE doctor_name = ?", (clean_name,)).fetchone()[0]
+    conn.close()
+    return int(cnt or 0)
+
+
+def db_set_doctor_plan(email: str, plan: str):
+    clean_email = email.strip().lower()
+    role_val = "PRO" if plan.lower() == "pro" else "FREE"
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                client.patch(
+                    f"{url}/rest/v1/doctors",
+                    params={"email": f"eq.{clean_email}"},
+                    headers=_sb_headers(key),
+                    json={"role": role_val},
+                )
+            return
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("UPDATE doctors SET role = ? WHERE email = ?", (role_val, clean_email))
+    conn.commit()
+    conn.close()
 
 
 def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:
@@ -657,6 +707,8 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def _public_doctor_dict(row: Dict[str, Any]) -> Dict[str, Any]:
+    plan = (row.get("role") or "").strip()
+    is_pro = plan.upper().startswith("PRO")
     return {
         "id": row.get("id"),
         "name": row.get("name") or "",
@@ -666,12 +718,60 @@ def _public_doctor_dict(row: Dict[str, Any]) -> Dict[str, Any]:
         "clinic": row.get("clinic") or "",
         "country": row.get("country") or "",
         "region": row.get("region") or "",
-        "role": row.get("role") or "",
+        "role": plan or "FREE",
+        "plan": "pro" if is_pro else "free",
         "team_size": row.get("team_size") or "1",
         "device_label": row.get("device_label") or "",
         "created_at": row.get("created_at") or "",
         "last_login_at": row.get("last_login_at") or "",
     }
+
+
+def db_count_doctor_sessions(doctor_name: str) -> int:
+    clean_name = (doctor_name or "").strip()
+    if not clean_name:
+        return 0
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/sessions",
+                    params={"doctor_name": f"eq.{clean_name}", "select": "id"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200:
+                    return len(r.json())
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    cnt = conn.execute("SELECT COUNT(*) FROM sessions WHERE doctor_name = ?", (clean_name,)).fetchone()[0]
+    conn.close()
+    return int(cnt or 0)
+
+
+def db_set_doctor_plan(email: str, plan: str):
+    clean_email = email.strip().lower()
+    role_val = "PRO" if plan.lower() == "pro" else "FREE"
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                client.patch(
+                    f"{url}/rest/v1/doctors",
+                    params={"email": f"eq.{clean_email}"},
+                    headers=_sb_headers(key),
+                    json={"role": role_val},
+                )
+            return
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("UPDATE doctors SET role = ? WHERE email = ?", (role_val, clean_email))
+    conn.commit()
+    conn.close()
 
 
 def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:

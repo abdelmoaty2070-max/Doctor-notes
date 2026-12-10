@@ -22,6 +22,24 @@ export default function AdminDashboard({ onExit }) {
   const [subscribers, setSubscribers] = useState([])
   const [query, setQuery] = useState('')
   const [unlockingEmail, setUnlockingEmail] = useState('')
+  const [updatingPlanEmail, setUpdatingPlanEmail] = useState('')
+
+  const handleTogglePlan = async (email, currentPlan) => {
+    setUpdatingPlanEmail(email)
+    const nextPlan = currentPlan === 'pro' ? 'free' : 'pro'
+    try {
+      const res = await fetch('/api/admin/set-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ admin_password: adminPassword, email, plan: nextPlan }),
+      })
+      if (res.ok) {
+        await fetchSubscribers(adminPassword)
+      }
+    } finally {
+      setUpdatingPlanEmail('')
+    }
+  }
 
   const fetchSubscribers = async (pw) => {
     setLoading(true)
@@ -240,8 +258,8 @@ export default function AdminDashboard({ onExit }) {
                     <th className="py-3 px-2">البريد الإلكتروني</th>
                     <th className="py-3 px-2">الهاتف / واتساب</th>
                     <th className="py-3 px-2">الجهاز المربوط</th>
-                    <th className="py-3 px-2">تاريخ التسجيل</th>
-                    <th className="py-3 px-2 text-center">فك قفل الجهاز</th>
+                    <th className="py-3 px-2">الباقة</th>
+                    <th className="py-3 px-2 text-center">التحكم</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -282,20 +300,41 @@ export default function AdminDashboard({ onExit }) {
                         <td className="py-3.5 px-2 text-[11px] text-slate-600">
                           {s.device_label || 'غير محدد'}
                         </td>
-                        <td className="py-3.5 px-2 text-[11px] text-slate-400">
-                          {s.created_at ? new Date(s.created_at).toLocaleDateString('ar-EG') : '-'}
+                        <td className="py-3.5 px-2">
+                          <span
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                              s.plan === 'pro'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {s.plan === 'pro' ? 'PRO (غير محدود)' : 'FREE (5 جلسات)'}
+                          </span>
                         </td>
                         <td className="py-3.5 px-2 text-center">
-                          <button
-                            type="button"
-                            disabled={unlockingEmail === s.email}
-                            onClick={() => handleUnlockDevice(s.email)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F6EEEA] hover:bg-[#F1E5DF] text-[#6E2B35] font-bold text-[11px] cursor-pointer"
-                            title="السماح للطبيب بتسجيل الدخول من جهاز جديد"
-                          >
-                            <Unlock className="w-3 h-3" />
-                            <span>{unlockingEmail === s.email ? '...' : 'فك القفل'}</span>
-                          </button>
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={updatingPlanEmail === s.email}
+                              onClick={() => handleTogglePlan(s.email, s.plan)}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#6E2B35] hover:bg-[#582029] text-white font-bold text-[11px] cursor-pointer"
+                            >
+                              {updatingPlanEmail === s.email
+                                ? '...'
+                                : s.plan === 'pro'
+                                ? 'إرجاع مجاني'
+                                : 'تفعيل PRO'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={unlockingEmail === s.email}
+                              onClick={() => handleUnlockDevice(s.email)}
+                              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#F6EEEA] hover:bg-[#F1E5DF] text-[#6E2B35] font-bold text-[11px] cursor-pointer"
+                              title="فك قفل الجهاز"
+                            >
+                              <Unlock className="w-3 h-3" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     )
