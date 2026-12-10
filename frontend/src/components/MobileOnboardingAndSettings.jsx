@@ -73,8 +73,23 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
       ]
 
   const handleAuthSubmit = async (e) => {
-    e.preventDefault()
+    if (e) e.preventDefault()
     setError('')
+
+    if (authMode === 'register') {
+      if (!doctorName.trim() || !phone.trim() || !email.trim() || !clinicName.trim() || password.length < 4) {
+        setError(
+          isAr
+            ? 'يرجى إكمال جميع الحقول المطلوبة (الاسم، الهاتف، التخصص، العيادة، البريد الإلكتروني، وكلمة المرور 4 أحرف على الأقل) ثم الضغط على زر إتمام التسجيل.'
+            : 'Please complete all required fields before clicking Complete Registration.'
+        )
+        return
+      }
+    } else if (!email.trim() || !password) {
+      setError(isAr ? 'يرجى إدخال البريد الإلكتروني وكلمة المرور.' : 'Please enter email and password.')
+      return
+    }
+
     setLoading(true)
     const { deviceId, deviceLabel } = getDeviceIdentity()
 
@@ -181,7 +196,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleAuthSubmit} className="relative z-10 my-auto py-3 max-w-md mx-auto w-full">
+        <div className="relative z-10 my-auto py-3 max-w-md mx-auto w-full">
           <div className="w-12 h-12 rounded-2xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center mb-4">
             <Lock className="w-6 h-6" />
           </div>
@@ -281,14 +296,15 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    {isAr ? 'اسم العيادة أو المستشفى' : 'Clinic / Hospital'}
+                    {isAr ? 'اسم العيادة أو المستشفى *' : 'Clinic / Hospital *'}
                   </label>
                   <input
                     type="text"
+                    required
                     value={clinicName}
                     onChange={(e) => setClinicName(e.target.value)}
                     placeholder={isAr ? 'مثال: عيادة الرعاية الذكية' : 'Smart Care Clinic'}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-[#6E2B35]"
                   />
                 </div>
               </>
@@ -332,8 +348,9 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
             )}
 
             <button
-              type="submit"
+              type="button"
               disabled={loading}
+              onClick={handleAuthSubmit}
               className="w-full py-3.5 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-sm shadow-md transition cursor-pointer disabled:opacity-60"
             >
               {loading
@@ -342,14 +359,14 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
                   : 'Verifying device...'
                 : authMode === 'register'
                 ? isAr
-                  ? 'إنشاء الحساب وربطه بهذا الجهاز'
-                  : 'Create Account & Bind Device'
+                  ? 'إتمام التسجيل وربط الجهاز'
+                  : 'Complete Registration'
                 : isAr
                 ? 'دخول آمن'
                 : 'Sign In'}
             </button>
           </div>
-        </form>
+        </div>
       )}
 
       {/* Bottom CTA Button only for slides 0..3 */}

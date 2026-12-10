@@ -50,6 +50,19 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
   const finishOnboarding = async (e) => {
     if (e) e.preventDefault()
     setError('')
+    if (authMode === 'register') {
+      if (!firstName.trim() || !email.trim() || !phone.trim() || !clinicName.trim() || password.length < 4) {
+        setError(
+          isAr
+            ? 'يرجى إكمال جميع الحقول المطلوبة (الاسم، البريد، الهاتف، العيادة، وكلمة المرور) قبل إتمام التسجيل.'
+            : 'Please complete all required fields before completing registration.'
+        )
+        return
+      }
+    } else if (!email.trim() || !password) {
+      setError(isAr ? 'يرجى إدخال البريد الإلكتروني وكلمة المرور.' : 'Please enter email and password.')
+      return
+    }
     setSubmitting(true)
     const { deviceId, deviceLabel } = getDeviceIdentity()
 
@@ -177,7 +190,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
           </div>
 
           {authMode === 'login' ? (
-            <form onSubmit={finishOnboarding} className="space-y-4">
+            <div className="space-y-4">
               <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
                 {isAr ? 'تسجيل الدخول الآمن' : 'Secure Clinician Sign In'}
               </h1>
@@ -218,13 +231,14 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                 </p>
               )}
               <button
-                type="submit"
+                type="button"
                 disabled={submitting}
+                onClick={finishOnboarding}
                 className="w-full py-3.5 px-6 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-bold text-sm shadow-lg transition cursor-pointer disabled:opacity-60"
               >
                 {submitting ? (isAr ? 'جاري الدخول...' : 'Signing in...') : isAr ? 'تسجيل الدخول' : 'Sign In'}
               </button>
-            </form>
+            </div>
           ) : step === 1 ? (
             <div>
               <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
@@ -515,8 +529,8 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                         ? 'جاري تجهيز مساحة العمل...'
                         : 'Launching workspace...'
                       : isAr
-                      ? 'دخول إلى منصة التوثيق الطبي'
-                      : 'Launch Clinical Workspace'}
+                      ? 'إتمام التسجيل والدخول للمنصة'
+                      : 'Complete Registration'}
                   </span>
                   {isAr ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </button>
