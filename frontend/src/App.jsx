@@ -82,13 +82,25 @@ export default function App() {
     if (!doctor) return
     saveDoctorSession(doctor)
 
-    // Silently verify single-device binding in background
+    const syncFromCloud = () => {
+      fetch('/api/sessions')
+        .then((r) => (r.ok ? r.json() : { sessions: [] }))
+        .then((d) => setSessions(d.sessions || []))
+        .catch(() => {})
+
+      fetch('/api/patients')
+        .then((r) => (r.ok ? r.json() : { patients: [] }))
+        .then((d) => setPatients(d.patients || []))
+        .catch(() => {})
+    }
+
+    // Silently verify dual-slot (1 mobile + 1 desktop) binding in background
     if (doctor.email) {
-      const { deviceId } = getDeviceIdentity()
+      const { deviceId, deviceType } = getDeviceIdentity()
       fetch('/api/auth/verify-device', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: doctor.email, device_id: deviceId }),
+        body: JSON.stringify({ email: doctor.email, device_id: deviceId, device_type: deviceType }),
       })
         .then((r) => (r.ok ? r.json() : { valid: true }))
         .then((d) => {
@@ -100,15 +112,14 @@ export default function App() {
         .catch(() => {})
     }
 
-    fetch('/api/sessions')
-      .then((r) => (r.ok ? r.json() : { sessions: [] }))
-      .then((d) => setSessions(d.sessions || []))
-      .catch(() => {})
-
-    fetch('/api/patients')
-      .then((r) => (r.ok ? r.json() : { patients: [] }))
-      .then((d) => setPatients(d.patients || []))
-      .catch(() => {})
+    syncFromCloud()
+    // Auto-sync between Mobile & Desktop every 15s and whenever user switches back to the window
+    const intervalId = setInterval(syncFromCloud, 15000)
+    window.addEventListener('focus', syncFromCloud)
+    return () => {
+      clearInterval(intervalId)
+      window.removeEventListener('focus', syncFromCloud)
+    }
   }, [doctor])
 
   const handleLogout = () => {

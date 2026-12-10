@@ -43,8 +43,12 @@ export function getDeviceIdentity() {
   else if (/Safari/i.test(ua)) browser = 'Safari'
   else if (/Firefox/i.test(ua)) browser = 'Firefox'
 
+  const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+  const deviceType = isMobileUa ? 'mobile' : 'desktop'
+
   return {
     deviceId,
+    deviceType,
     deviceLabel: `${osLabel} • ${browser}`,
   }
 }

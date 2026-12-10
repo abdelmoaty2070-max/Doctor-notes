@@ -64,7 +64,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
       return
     }
     setSubmitting(true)
-    const { deviceId, deviceLabel } = getDeviceIdentity()
+    const { deviceId, deviceType, deviceLabel } = getDeviceIdentity()
 
     try {
       const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login'
@@ -82,12 +82,14 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
               role,
               team_size: teamSize,
               device_id: deviceId,
+              device_type: deviceType,
               device_label: deviceLabel,
             }
           : {
               email: email.trim(),
               password,
               device_id: deviceId,
+              device_type: deviceType,
               device_label: deviceLabel,
             }
 

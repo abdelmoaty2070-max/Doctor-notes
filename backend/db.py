@@ -244,6 +244,32 @@ def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:
     return dict(row) if row else None
 
 
+def parse_device_slots(raw_device_id: Optional[str]) -> Dict[str, str]:
+    """Supports both legacy single string device_id and dual-slot JSON {'mobile': ..., 'desktop': ...}."""
+    val = (raw_device_id or "").strip()
+    if not val or val == "UNLOCKED":
+        return {"mobile": "", "desktop": ""}
+    if val.startswith("{"):
+        try:
+            parsed = json.loads(val)
+            if isinstance(parsed, dict):
+                return {
+                    "mobile": str(parsed.get("mobile") or "").strip(),
+                    "desktop": str(parsed.get("desktop") or "").strip(),
+                }
+        except Exception:
+            pass
+    # Legacy single ID -> treat as mobile slot if Android/iPhone or general mobile slot
+    return {"mobile": val, "desktop": ""}
+
+
+def dump_device_slots(slots: Dict[str, str]) -> str:
+    return json.dumps(
+        {"mobile": slots.get("mobile", ""), "desktop": slots.get("desktop", "")},
+        ensure_ascii=False,
+    )
+
+
 def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
     clean_dev = device_id.strip()
     if not clean_dev or clean_dev == "UNLOCKED":
@@ -252,9 +278,10 @@ def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
     if url and key:
         try:
             with httpx.Client(timeout=8.0) as client:
+                # Match either exact legacy ID or JSON-embedded slot ID
                 r = client.get(
                     f"{url}/rest/v1/doctors",
-                    params={"device_id": f"eq.{clean_dev}", "select": "*", "limit": "1"},
+                    params={"device_id": f"ilike.*{clean_dev}*", "select": "*", "limit": "1"},
                     headers=_sb_headers(key),
                 )
                 if r.status_code == 200 and r.json():
@@ -264,7 +291,7 @@ def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    row = conn.execute("SELECT * FROM doctors WHERE device_id = ? LIMIT 1", (clean_dev,)).fetchone()
+    row = conn.execute("SELECT * FROM doctors WHERE device_id LIKE ? LIMIT 1", (f"%{clean_dev}%",)).fetchone()
     conn.close()
     return dict(row) if row else None
 
@@ -298,6 +325,9 @@ def db_register_doctor(data: Dict[str, Any]) -> Dict[str, Any]:
     clean_email = data["email"].strip().lower()
     now_iso = datetime.now(timezone.utc).isoformat()
     pw_hash = hash_password(data["password"])
+    dtype = "desktop" if (data.get("device_type") or "").lower() == "desktop" else "mobile"
+    slots = {"mobile": "", "desktop": ""}
+    slots[dtype] = data["device_id"].strip()
 
     payload = {
         "name": data["name"].strip(),
@@ -310,7 +340,7 @@ def db_register_doctor(data: Dict[str, Any]) -> Dict[str, Any]:
         "role": (data.get("role") or "").strip(),
         "team_size": (data.get("team_size") or "1").strip(),
         "password_hash": pw_hash,
-        "device_id": data["device_id"].strip(),
+        "device_id": dump_device_slots(slots),
         "device_label": (data.get("device_label") or "Mobile / Web").strip()[:120],
         "created_at": now_iso,
         "last_login_at": now_iso,
@@ -667,6 +697,32 @@ def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:
     return dict(row) if row else None
 
 
+def parse_device_slots(raw_device_id: Optional[str]) -> Dict[str, str]:
+    """Supports both legacy single string device_id and dual-slot JSON {'mobile': ..., 'desktop': ...}."""
+    val = (raw_device_id or "").strip()
+    if not val or val == "UNLOCKED":
+        return {"mobile": "", "desktop": ""}
+    if val.startswith("{"):
+        try:
+            parsed = json.loads(val)
+            if isinstance(parsed, dict):
+                return {
+                    "mobile": str(parsed.get("mobile") or "").strip(),
+                    "desktop": str(parsed.get("desktop") or "").strip(),
+                }
+        except Exception:
+            pass
+    # Legacy single ID -> treat as mobile slot if Android/iPhone or general mobile slot
+    return {"mobile": val, "desktop": ""}
+
+
+def dump_device_slots(slots: Dict[str, str]) -> str:
+    return json.dumps(
+        {"mobile": slots.get("mobile", ""), "desktop": slots.get("desktop", "")},
+        ensure_ascii=False,
+    )
+
+
 def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
     clean_dev = device_id.strip()
     if not clean_dev or clean_dev == "UNLOCKED":
@@ -675,9 +731,10 @@ def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
     if url and key:
         try:
             with httpx.Client(timeout=8.0) as client:
+                # Match either exact legacy ID or JSON-embedded slot ID
                 r = client.get(
                     f"{url}/rest/v1/doctors",
-                    params={"device_id": f"eq.{clean_dev}", "select": "*", "limit": "1"},
+                    params={"device_id": f"ilike.*{clean_dev}*", "select": "*", "limit": "1"},
                     headers=_sb_headers(key),
                 )
                 if r.status_code == 200 and r.json():
@@ -687,7 +744,7 @@ def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    row = conn.execute("SELECT * FROM doctors WHERE device_id = ? LIMIT 1", (clean_dev,)).fetchone()
+    row = conn.execute("SELECT * FROM doctors WHERE device_id LIKE ? LIMIT 1", (f"%{clean_dev}%",)).fetchone()
     conn.close()
     return dict(row) if row else None
 
@@ -721,6 +778,9 @@ def db_register_doctor(data: Dict[str, Any]) -> Dict[str, Any]:
     clean_email = data["email"].strip().lower()
     now_iso = datetime.now(timezone.utc).isoformat()
     pw_hash = hash_password(data["password"])
+    dtype = "desktop" if (data.get("device_type") or "").lower() == "desktop" else "mobile"
+    slots = {"mobile": "", "desktop": ""}
+    slots[dtype] = data["device_id"].strip()
 
     payload = {
         "name": data["name"].strip(),
@@ -733,7 +793,7 @@ def db_register_doctor(data: Dict[str, Any]) -> Dict[str, Any]:
         "role": (data.get("role") or "").strip(),
         "team_size": (data.get("team_size") or "1").strip(),
         "password_hash": pw_hash,
-        "device_id": data["device_id"].strip(),
+        "device_id": dump_device_slots(slots),
         "device_label": (data.get("device_label") or "Mobile / Web").strip()[:120],
         "created_at": now_iso,
         "last_login_at": now_iso,

@@ -22,6 +22,8 @@ from backend.db import (
     db_list_all_doctors,
     verify_password,
     _public_doctor_dict,
+    parse_device_slots,
+    dump_device_slots,
 )
 
 load_dotenv()
@@ -49,6 +51,7 @@ class RegisterRequest(BaseModel):
     role: Optional[str] = "طبيب"
     team_size: Optional[str] = "1"
     device_id: str
+    device_type: Optional[str] = "mobile"  # "mobile" | "desktop"
     device_label: Optional[str] = ""
 
 
@@ -56,12 +59,14 @@ class LoginRequest(BaseModel):
     email: str
     password: str
     device_id: str
+    device_type: Optional[str] = "mobile"  # "mobile" | "desktop"
     device_label: Optional[str] = ""
 
 
 class VerifyDeviceRequest(BaseModel):
     email: str
     device_id: str
+    device_type: Optional[str] = "mobile"
 
 
 class AdminUnlockDeviceRequest(BaseModel):
@@ -370,23 +375,33 @@ def login(req: LoginRequest):
     if not existing or not verify_password(req.password, existing.get("password_hash", "")):
         raise HTTPException(status_code=401, detail="البريد الإلكتروني أو كلمة المرور غير صحيحة.")
 
-    bound_device = (existing.get("device_id") or "").strip()
+    slots = parse_device_slots(existing.get("device_id"))
+    dtype = "desktop" if (req.device_type or "").lower() == "desktop" else "mobile"
     incoming_device = req.device_id.strip()
 
-    # Single-Device Enforcement: if unlocked ("UNLOCKED"), bind to this new device; otherwise reject different devices!
-    if bound_device and bound_device != "UNLOCKED" and bound_device != incoming_device:
-        old_label = existing.get("device_label") or "جهاز مسجل سابقاً"
+    # Dual-Slot Sync Enforcement: 1 Mobile + 1 Desktop allowed for the same clinician
+    bound_for_slot = slots.get(dtype, "")
+    if bound_for_slot and bound_for_slot != incoming_device:
+        slot_ar = "جهاز كمبيوتر / لابتوب آخر" if dtype == "desktop" else "هاتف محمول آخر"
         raise HTTPException(
             status_code=403,
-            detail=f"هذا الحساب مرتبط بجهاز آخر ({old_label}) ولا يمكن فتحه من جهاز مختلف لمنع مشاركة الحسابات. لتغيير جهازك يرجى التواصل مع الدعم الفني.",
+            detail=f"هذا الحساب مرتبط بالفعل بـ {slot_ar}. يُسمح بموبايل واحد + لابتوب واحد فقط لنفس الطبيب. للتبديل يرجى التواصل مع الدعم الفني.",
         )
 
-    if not bound_device or bound_device == "UNLOCKED":
-        db_update_doctor_login(req.email, device_id=incoming_device, device_label=req.device_label)
+    if not bound_for_slot:
+        slots[dtype] = incoming_device
+        existing_lbl = (existing.get("device_label") or "").strip()
+        new_lbl = (req.device_label or dtype).strip()
+        combined_lbl = new_lbl if not existing_lbl or new_lbl in existing_lbl else f"{existing_lbl} + {new_lbl}"
+        db_update_doctor_login(req.email, device_id=dump_device_slots(slots), device_label=combined_lbl)
     else:
         db_update_doctor_login(req.email)
 
-    return {"token": f"dn-auth-{existing.get('id')}", "doctor": _public_doctor_dict(existing)}
+    return {
+        "token": f"dn-auth-{existing.get('id')}",
+        "doctor": _public_doctor_dict(existing),
+        "synced_slots": {"mobile": bool(slots["mobile"]), "desktop": bool(slots["desktop"])},
+    }
 
 
 @app.post("/api/auth/verify-device")
@@ -394,10 +409,16 @@ def verify_device(req: VerifyDeviceRequest):
     existing = db_find_doctor_by_email(req.email)
     if not existing:
         return {"valid": False}
-    bound = (existing.get("device_id") or "").strip()
-    if bound and bound != "UNLOCKED" and bound != req.device_id.strip():
+    slots = parse_device_slots(existing.get("device_id"))
+    dtype = "desktop" if (req.device_type or "").lower() == "desktop" else "mobile"
+    bound = slots.get(dtype, "")
+    if bound and bound != req.device_id.strip():
         return {"valid": False, "reason": "device_mismatch"}
-    return {"valid": True, "doctor": _public_doctor_dict(existing)}
+    return {
+        "valid": True,
+        "doctor": _public_doctor_dict(existing),
+        "synced_slots": {"mobile": bool(slots["mobile"]), "desktop": bool(slots["desktop"])},
+    }
 
 
 @app.get("/api/admin/subscribers")

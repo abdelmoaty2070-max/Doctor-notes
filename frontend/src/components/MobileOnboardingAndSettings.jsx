@@ -91,7 +91,7 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
     }
 
     setLoading(true)
-    const { deviceId, deviceLabel } = getDeviceIdentity()
+    const { deviceId, deviceType, deviceLabel } = getDeviceIdentity()
 
     try {
       const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login'
@@ -107,12 +107,14 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
               country: isAr ? 'مصر' : 'Egypt',
               region: '',
               device_id: deviceId,
+              device_type: deviceType,
               device_label: deviceLabel,
             }
           : {
               email: email.trim(),
               password,
               device_id: deviceId,
+              device_type: deviceType,
               device_label: deviceLabel,
             }
 
