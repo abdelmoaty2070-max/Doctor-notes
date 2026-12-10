@@ -243,22 +243,24 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
   const isAr = lang === 'ar'
   const [showAdd, setShowAdd] = useState(false)
   const [query, setQuery] = useState('')
-  const [name, setName] = useState('')
-  const [age, setAge] = useState('')
-  const [phone, setPhone] = useState('')
+  const [patientCode, setPatientCode] = useState('')
   const [notes, setNotes] = useState('')
 
   const filtered = patients.filter((p) =>
-    p.name.toLowerCase().includes(query.toLowerCase())
+    (p.name || '').toLowerCase().includes(query.toLowerCase())
   )
+
+  const generateNextCode = () => {
+    const num = 1040 + patients.length + 1
+    setPatientCode(`PT-${num}`)
+    setShowAdd(true)
+  }
 
   const handleCreate = async (e) => {
     e.preventDefault()
-    if (!name.trim()) return
-    await onAddPatient({ name: name.trim(), age, phone, notes })
-    setName('')
-    setAge('')
-    setPhone('')
+    if (!patientCode.trim()) return
+    await onAddPatient({ name: patientCode.trim(), age: '', phone: '', notes })
+    setPatientCode('')
     setNotes('')
     setShowAdd(false)
   }
@@ -268,28 +270,28 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">
-            {isAr ? 'سجل المرضى' : 'Patients'}
+            {isAr ? 'أكواد المرضى' : 'Patient Identifiers'}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             {isAr
-              ? 'إدارة ملفات المرضى وبدء جلسات التوثيق الصوتي المرتبطة بكل مريض'
-              : 'Manage patient records and launch linked clinical scribing sessions'}
+              ? 'تنظيم الجلسات عبر أكواد الملفات المرجعية للعيادة (بدون تخزين أسماء أو بيانات شخصية)'
+              : 'Organize encounters by clinic reference codes without storing personal names'}
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => setShowAdd(true)}
+          onClick={generateNextCode}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold shadow-sm transition cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
-          <span>{isAr ? '+ مريض جديد' : '+ New patient'}</span>
+          <span>{isAr ? '+ كود مريض جديد' : '+ New patient ID'}</span>
         </button>
       </div>
 
       <div className="flex items-center justify-between gap-3 pb-5 border-b border-slate-100">
         <span className="px-3 py-1.5 rounded-xl bg-sky-100 text-[#0369A1] text-xs font-bold">
-          {isAr ? `جميع المرضى (${patients.length})` : `All patients (${patients.length})`}
+          {isAr ? `جميع الأكواد (${patients.length})` : `All identifiers (${patients.length})`}
         </span>
         <div className="relative w-60">
           <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3" />
@@ -297,7 +299,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={isAr ? 'بحث باسم المريض...' : 'Search patients...'}
+            placeholder={isAr ? 'بحث بكود المريض (PT-...)...' : 'Search identifier (PT-...)...'}
             className="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs outline-none"
           />
         </div>
@@ -309,39 +311,25 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
           className="my-5 p-5 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-3"
         >
           <h3 className="text-sm font-extrabold text-slate-900">
-            {isAr ? 'إضافة ملف مريض جديد' : 'Create New Patient Record'}
+            {isAr ? 'إنشاء مُعرِّف مرجعي جديد' : 'Create Patient Identifier'}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
               required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={isAr ? 'اسم المريض رباعي' : 'Full name'}
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none"
+              value={patientCode}
+              onChange={(e) => setPatientCode(e.target.value)}
+              placeholder={isAr ? 'كود الملف (مثال: PT-1045)' : 'Patient ID (e.g. PT-1045)'}
+              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-mono font-bold outline-none"
             />
             <input
               type="text"
-              value={age}
-              onChange={(e) => setAge(e.target.value)}
-              placeholder={isAr ? 'العمر (مثال: 54 سنة)' : 'Age'}
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none"
-            />
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder={isAr ? 'رقم الهاتف' : 'Phone number'}
-              className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder={isAr ? 'سياق طبي مختصر (اختياري)...' : 'Clinical tag or context (optional)...'}
+              className="sm:col-span-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none"
             />
           </div>
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder={isAr ? 'تاريخ مرضي مزمن / حساسية دوائية (اختياري)...' : 'Chronic history or allergies (optional)...'}
-            className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none"
-          />
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -354,7 +342,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
               type="submit"
               className="px-4 py-1.5 rounded-lg bg-[#0369A1] text-white text-xs font-bold cursor-pointer"
             >
-              {isAr ? 'إضافة الملف' : 'Save Patient'}
+              {isAr ? 'حفظ الكود' : 'Save ID'}
             </button>
           </div>
         </form>
@@ -366,12 +354,12 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
             <Users className="w-6 h-6" />
           </div>
           <h3 className="font-extrabold text-slate-800 text-base">
-            {isAr ? 'لا يوجد مرضى مسجلون بعد' : 'No patients yet'}
+            {isAr ? 'لا توجد أكواد مرضى مسجلة بعد' : 'No patient identifiers yet'}
           </h3>
           <p className="text-xs text-slate-500 mt-1">
             {isAr
-              ? 'أضف أول مريض من زر (+ مريض جديد) أو ابدأ جلسة كشف مباشرة وسيُحفظ تلقائياً.'
-              : 'Create your first patient with + New patient, or start a session directly.'}
+              ? 'أنشئ كود ملف مرجعي من زر (+ كود مريض جديد) أو ابدأ جلسة كشف مباشرة.'
+              : 'Create a reference ID with + New patient ID, or start a session directly.'}
           </p>
         </div>
       ) : (
@@ -382,20 +370,8 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
               className="p-4 rounded-2xl border border-slate-200/80 hover:border-sky-300 bg-slate-50/40 hover:bg-sky-50/30 transition flex items-center justify-between gap-3"
             >
               <div>
-                <h4 className="font-extrabold text-slate-900 text-sm">{p.name}</h4>
-                <div className="flex flex-wrap items-center gap-3 mt-1 text-[11px] text-slate-500">
-                  {p.age && (
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="w-3 h-3" /> {p.age}
-                    </span>
-                  )}
-                  {p.phone && (
-                    <span className="inline-flex items-center gap-1">
-                      <Phone className="w-3 h-3" /> {p.phone}
-                    </span>
-                  )}
-                </div>
-                {p.notes && <p className="text-xs text-slate-600 mt-1.5">{p.notes}</p>}
+                <h4 className="font-mono font-extrabold text-slate-900 text-sm">{p.name}</h4>
+                {p.notes && <p className="text-xs text-slate-600 mt-1">{p.notes}</p>}
               </div>
 
               <button

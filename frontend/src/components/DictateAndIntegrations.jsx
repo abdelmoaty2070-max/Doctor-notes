@@ -16,6 +16,7 @@ import {
   Zap,
   Clock,
   Gauge,
+  FileCheck2,
 } from 'lucide-react'
 
 export function DictateView({ doctor, lang }) {
@@ -413,9 +414,9 @@ const EMR_SYSTEMS = [
   { name: 'Best Practice / Altera', tag: 'Clinical EHR', badge: 'Scribe Sync', color: 'bg-purple-50 text-purple-700' },
 ]
 
-export function SettingsIntegrationsModal({ doctor, lang, onClose }) {
+export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', onClose }) {
   const isAr = lang === 'ar'
-  const [tab, setTab] = useState('emr') // emr | profile | engine
+  const [tab, setTab] = useState(initialTab) // emr | profile | engine | privacy
   const [search, setSearch] = useState('')
   const [connected, setConnected] = useState({ 'Google Drive': true })
 
@@ -479,6 +480,19 @@ export function SettingsIntegrationsModal({ doctor, lang, onClose }) {
               >
                 <Blocks className="w-3.5 h-3.5" />
                 <span>{isAr ? 'ربط أنظمة EMR' : 'EMR integrations'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTab('privacy')}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  tab === 'privacy'
+                    ? 'bg-[#0369A1] text-white'
+                    : 'text-slate-700 hover:bg-sky-100/70'
+                }`}
+              >
+                <FileCheck2 className="w-3.5 h-3.5" />
+                <span>{isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}</span>
               </button>
             </div>
           </div>
@@ -596,9 +610,63 @@ export function SettingsIntegrationsModal({ doctor, lang, onClose }) {
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {isAr
-                    ? 'يدعم ضغط الصوت الذكي للجلسات الطويلة حتى 30 دقيقة متواصلة مع صفر مسؤولية طبية تشخيصية (Administrative Scribe Mode).'
-                    : 'Supports 30-minute continuous speech compression in zero-liability administrative scribe mode.'}
+                    ? 'يدعم ضغط الصوت الذكي للجلسات الطويلة حتى 30 دقيقة متواصلة، مع دورة احتفاظ آمنة تحذف مسودات الجلسات تلقائياً بعد 14 يوماً.'
+                    : 'Supports 30-minute continuous speech compression with automatic 14-day session draft deletion.'}
                 </p>
+              </div>
+            </div>
+          )}
+
+          {tab === 'privacy' && (
+            <div className="space-y-4">
+              <div>
+                <span className="text-[11px] font-bold text-[#0369A1]">
+                  {isAr ? 'الامتثال وحوكمة البيانات' : 'Data Governance & Compliance'}
+                </span>
+                <h2 className="text-xl font-extrabold text-slate-900">
+                  {isAr ? 'سياسة الخصوصية وحماية البيانات (GDPR & PII Policy)' : 'Privacy & Data Protection Policy (GDPR)'}
+                </h2>
+              </div>
+
+              <div className="space-y-3 text-xs text-slate-700 leading-relaxed">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <h4 className="font-extrabold text-slate-900 mb-1">
+                    {isAr
+                      ? '1. عدم جمع بيانات التعريف الشخصية (Zero-PII & Data Minimization)'
+                      : '1. Zero-PII & Patient Reference Identifiers'}
+                  </h4>
+                  <p>
+                    {isAr
+                      ? 'وفقاً لمبادئ اللائحة العامة لحماية البيانات (GDPR - المادة 5 المتعلقة بتقليل البيانات)، لا يطلب النظام ولا يخزن أسماء المرضى أو أرقام هواتفهم أو بيانات هويتهم الشخصية. يتم ربط الجلسات حصرياً عبر كود مرجعي داخلي (Patient Identifier مثل PT-1042) يعرفه الطبيب أو نظام استقبال العيادة المحلي فقط.'
+                      : 'In accordance with GDPR data minimization principles, Doctor Notes does not collect or store patient names, phone numbers, or national IDs. Sessions are organized strictly by non-identifying clinic reference codes (e.g. PT-1042) mapped only within the clinic.'}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <h4 className="font-extrabold text-slate-900 mb-1">
+                    {isAr
+                      ? '2. عدم تخزين الصوت والحذف التلقائي للمسودات بعد 14 يوماً (14-Day Auto-Deletion)'
+                      : '2. Zero Audio Storage & 14-Day Automatic Note Deletion'}
+                  </h4>
+                  <p>
+                    {isAr
+                      ? 'تُعالج الموجات الصوتية لحظياً ولا يتم تخزين أي ملفات صوتية إطلاقاً. أما المسودات النصية وتقارير الجلسات فتُحفظ مؤقتاً لمدة 14 يوماً فقط لتمكين الطبيب من مراجعتها ونقلها لسجل العيادة، ثم يتم حذفها تلقائياً ونهائياً من الخوادم بعد مرور 14 يوماً.'
+                      : 'Audio streams are processed transiently and never stored. Generated text transcripts and clinical note drafts are retained temporarily for 14 days to allow clinician review and EMR transfer, after which they are permanently and automatically purged.'}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                  <h4 className="font-extrabold text-slate-900 mb-1">
+                    {isAr
+                      ? '3. الطبيعة الإدارية للأداة والمسؤولية الطبية (Administrative Scribe Scope)'
+                      : '3. Administrative Documentation Scope'}
+                  </h4>
+                  <p>
+                    {isAr
+                      ? 'يعمل النظام كمساعد توثيق إداري لتوفير وقت الكتابة للطبيب، ولا يُصنف كجهاز طبي تشخيصي مستقل. تقع مراجعة المسودة النهائية واعتمادها الطبي على عاتق الطبيب المعالج قبل الطباعة أو الإرفاق بسجل العيادة.'
+                      : 'Doctor Notes operates strictly as an administrative documentation scribe and not an autonomous diagnostic medical device. Final review and clinical sign-off remain with the treating clinician.'}
+                  </p>
+                </div>
               </div>
             </div>
           )}

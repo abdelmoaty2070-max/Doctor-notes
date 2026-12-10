@@ -143,6 +143,7 @@ export default function ScribeWorkspace({
   pendingTemplate,
   clearPendingTemplate,
   initialPatient,
+  onOpenPrivacy,
 }) {
   const isAr = lang === 'ar'
   const t = UI_TEXT[lang]
@@ -365,8 +366,9 @@ export default function ScribeWorkspace({
         throw new Error(errData.detail || `Error (${res.status})`)
       }
       const data = await res.json()
+      const autoCode = `PT-${1000 + sessions.length + 1}`
       const resolvedPatient =
-        patientName.trim() || data.suggested_patient || (isAr ? 'مريض عيادة خارجية' : 'Outpatient Visit')
+        patientName.trim() || data.suggested_patient || autoCode
       setPatientName(resolvedPatient)
       setSoap({ ...EMPTY_SOAP, ...data.soap })
       setHasOutput(true)
@@ -457,7 +459,7 @@ export default function ScribeWorkspace({
           doctor_name: doctor.name,
           specialty: doctor.specialty,
           clinic: doctor.clinic,
-          patient_name: patientName || (isAr ? 'مريض غير مسمى' : 'Unnamed Patient'),
+          patient_name: patientName || `PT-${1000 + sessions.length + 1}`,
           context_notes: contextNotes,
           transcript: soap.transcript,
           soap,
@@ -516,7 +518,7 @@ export default function ScribeWorkspace({
 
   const handleSave = async () => {
     setSaving(true)
-    const finalPatient = patientName.trim() || (isAr ? 'مريض عيادة خارجية' : 'Outpatient')
+    const finalPatient = patientName.trim() || `PT-${1000 + sessions.length + 1}`
     try {
       const res = await fetch('/api/sessions/save', {
         method: 'POST',
@@ -554,7 +556,7 @@ export default function ScribeWorkspace({
       ? currentExtraDoc.content
       : [
           `${doctor.name} (${doctor.specialty}) — ${doctor.clinic}`,
-          `${isAr ? 'المريض' : 'Patient'}: ${patientName}`,
+          `${isAr ? 'كود المريض' : 'Patient ID'}: ${patientName || 'PT-101'}`,
           `${t.summaryLabel}: ${soap.clinical_summary}`,
           `\n[S] ${soap.subjective}`,
           `\n[O] ${soap.objective}`,
@@ -1205,7 +1207,7 @@ export default function ScribeWorkspace({
                         <p className="text-sm font-bold">{doctor.name} — {doctor.specialty}</p>
                       </div>
                       <div className="text-sm">
-                        <p><strong>{isAr ? 'المريض:' : 'Patient:'}</strong> {patientName}</p>
+                        <p><strong>{isAr ? 'كود الملف:' : 'Patient ID:'}</strong> {patientName}</p>
                         <p><strong>{isAr ? 'التاريخ:' : 'Date:'}</strong> {new Date().toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}</p>
                       </div>
                     </div>
@@ -1367,7 +1369,14 @@ export default function ScribeWorkspace({
           </form>
 
           <p className="text-[11px] text-slate-400 text-center mt-2 font-medium">
-            {t.disclaimerFooter}
+            {t.disclaimerFooter}{' '}
+            <button
+              type="button"
+              onClick={onOpenPrivacy}
+              className="underline hover:text-[#0369A1] cursor-pointer ms-1"
+            >
+              {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
+            </button>
           </p>
         </div>
       </section>

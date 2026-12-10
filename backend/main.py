@@ -3,7 +3,7 @@ import re
 import json
 import time
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional, List
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -89,7 +89,7 @@ class SaveSessionRequest(BaseModel):
     doctor_name: str
     specialty: str
     dialect: str
-    patient_name: Optional[str] = "مريض غير مسمى"
+    patient_name: Optional[str] = "PT-101"
     context_notes: Optional[str] = ""
     soap: dict
 
@@ -125,7 +125,7 @@ class EvidenceQueryRequest(BaseModel):
 
 
 class PatientCreateRequest(BaseModel):
-    name: str
+    name: str  # Stores Patient Identifier / MRN code only
     age: Optional[str] = ""
     gender: Optional[str] = ""
     phone: Optional[str] = ""
@@ -134,10 +134,10 @@ class PatientCreateRequest(BaseModel):
 
 DEMO_SCENARIOS = {
     "cardiology": {
-        "patient_name": "محمود عبد الرحمن (58 سنة)",
+        "patient_name": "PT-1042",
         "soap": {
             "transcript": (
-                "الطبيب: أهلاً أستاذ محمود، ألف سلامة عليك، احكيلي إيه اللي تاعبك؟\n"
+                "الطبيب: أهلاً بك، ألف سلامة عليك، احكيلي إيه اللي تاعبك؟\n"
                 "المريض: الله يسلمك يا دكتور، بقالي أسبوعين كل ما أطلع السلم أو أمشي مشوار سريع بحس بضغطة وتقل في نص صدري، وساعات بتسمّع في كتفي الشمال، ولما بقعد أرتاح خمس دقايق بتروح.\n"
                 "الطبيب: بتحس معاها بنهجان أو عرق بارد؟ وضغطك أخباره إيه؟\n"
                 "المريض: أيوه في نهجان خفيف، وأنا عندي ضغط من زمان بس مش منتظم على الدوا، وكنت بدخن وبطلت من سنتين.\n"
@@ -162,10 +162,10 @@ DEMO_SCENARIOS = {
         },
     },
     "migraine": {
-        "patient_name": "أحمد محمد (42 سنة)",
+        "patient_name": "PT-1089",
         "soap": {
             "transcript": (
-                "الطبيب: سلامتك يا أستاذ أحمد، الصداع بادئ معاك من امتى؟\n"
+                "الطبيب: سلامتك، الصداع بادئ معاك من امتى؟\n"
                 "المريض: من 3 أيام يا دكتور، صداع بينبض في الجنب اليمين من راسي، أول ما أبص في النور أو شاشة اللابتوب بيزيد جداً ومعاه غثيان خفيف ومش عارف أنام كويس من ضغط الشغل.\n"
                 "الطبيب: في زغللة في العين أو تنميل في الإيد أو سخونية؟\n"
                 "المريض: لا الحمد لله مفيش، بس إرهاق جامد والصداع بيعطلني عن الشغل.\n"
@@ -434,7 +434,7 @@ async def process_audio(
             f"أنت موثق طبي إكلينيكي محترف (AI Medical Scribe - أداة توثيق إداري بدون اتخاذ قرارات طبية مستقلة). "
             f"استمع لهذا الحوار الطبي بين الطبيب ({doctor_name}، تخصص: {specialty}) والمريض المتحدث باللهجة {dialect}. "
             f"{context_clause}"
-            "وثّق ما ورد في الجلسة بدقة وأمانة دون اختلاق معلومات غير مذكورة، وأرجع JSON فقط بالمفاتيح التالية:\n"
+            "وثّق ما ورد في الجلسة بدقة وأمانة دون اختلاق معلومات غير مذكورة، ولا تسجل أي أسماء شخصية أو أرقام هواتف في النص (استخدم كلمة المريض فقط)، وأرجع JSON فقط بالمفاتيح التالية:\n"
             '{"transcript":"تفريغ نصي مرتب للحوار بصيغة الطبيب: ... المريض: ...",'
             '"subjective":"الشكوى الرئيسية وتفاصيل التاريخ المرضي المذكورة",'
             '"objective":"الفحص السريري والعلامات الحيوية المذكورة أو غير مذكور في التسجيل",'
@@ -558,8 +558,19 @@ def ask_evidence(req: EvidenceQueryRequest):
         return {"answer": fallback_answer, "engine": "saeed-local-node"}
 
 
+def purge_expired_sessions():
+    """Automatically delete clinical session drafts older than 14 days (Heidi-style retention)."""
+    cutoff = (datetime.now() - timedelta(days=14)).isoformat()
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute("DELETE FROM sessions WHERE created_at < ?", (cutoff,))
+    conn.commit()
+    conn.close()
+
+
 @app.post("/api/sessions/save")
 def save_session(req: SaveSessionRequest):
+    purge_expired_sessions()
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     created_at = datetime.now().isoformat()
@@ -585,6 +596,7 @@ def save_session(req: SaveSessionRequest):
 
 @app.get("/api/sessions")
 def list_sessions():
+    purge_expired_sessions()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     c = conn.cursor()
@@ -619,7 +631,7 @@ def list_patients():
 @app.post("/api/patients")
 def create_patient(req: PatientCreateRequest):
     if not req.name.strip():
-        raise HTTPException(status_code=400, detail="يرجى إدخال اسم المريض")
+        raise HTTPException(status_code=400, detail="يرجى إدخال كود المريض")
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     created_at = datetime.now().isoformat()

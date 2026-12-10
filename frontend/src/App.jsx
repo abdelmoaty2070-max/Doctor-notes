@@ -22,7 +22,7 @@ export default function App() {
   const [lang, setLang] = useState('ar')
   const [doctor, setDoctor] = useState(null)
   const [activeNav, setActiveNav] = useState('scribe') // scribe | evidence | tasks | patients | templates | dictate
-  const [showSettingsModal, setShowSettingsModal] = useState(false)
+  const [settingsModalTab, setSettingsModalTab] = useState(null) // null | 'emr' | 'privacy'
   const [sessions, setSessions] = useState([])
   const [patients, setPatients] = useState([])
   const [templates, setTemplates] = useState(DEFAULT_TEMPLATES)
@@ -32,13 +32,13 @@ export default function App() {
     {
       id: 1,
       text: 'مراجعة نتائج رسم القلب بالمجهود والإيكو',
-      patient: 'محمود عبد الرحمن',
+      patient: 'PT-1042',
       done: false,
     },
     {
       id: 2,
       text: 'متابعة تحليل الدهون الثلاثية والسكر التراكمي HbA1c',
-      patient: 'محمود عبد الرحمن',
+      patient: 'PT-1042',
       done: false,
     },
   ])
@@ -193,7 +193,7 @@ export default function App() {
         <div className="flex md:flex-col items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowSettingsModal(true)}
+            onClick={() => setSettingsModalTab('emr')}
             title={lang === 'ar' ? 'الربط مع أنظمة المستشفيات EMR والإعدادات' : 'EMR Integrations & Settings'}
             className="p-2 rounded-xl bg-white hover:bg-sky-50 text-[#0369A1] border border-sky-200 transition cursor-pointer shadow-2xs"
           >
@@ -234,6 +234,7 @@ export default function App() {
             pendingTemplate={pendingTemplate}
             clearPendingTemplate={() => setPendingTemplate(null)}
             initialPatient={selectedPatient}
+            onOpenPrivacy={() => setSettingsModalTab('privacy')}
           />
         )}
 
@@ -270,11 +271,12 @@ export default function App() {
         {activeNav === 'dictate' && <DictateView doctor={doctor} lang={lang} />}
       </main>
 
-      {showSettingsModal && (
+      {settingsModalTab && (
         <SettingsIntegrationsModal
           doctor={doctor}
           lang={lang}
-          onClose={() => setShowSettingsModal(false)}
+          initialTab={settingsModalTab}
+          onClose={() => setSettingsModalTab(null)}
         />
       )}
     </div>

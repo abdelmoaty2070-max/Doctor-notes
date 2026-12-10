@@ -335,8 +335,8 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete }) {
                   <ShieldCheck className="w-4 h-4 text-[#0369A1] shrink-0 mt-0.5" />
                   <span>
                     {isAr
-                      ? 'نظام توثيق طبي إداري آمن (Zero Clinical Liability) — تخضع جميع المسودات لمراجعة الطبيب واعتماده النهائي.'
-                      : 'Safe administrative documentation scribe (Zero Clinical Liability) — all notes remain under clinician review.'}
+                      ? 'تُربط الجلسات بأكواد مرجعية للعيادة فقط دون تخزين بيانات تعريفية للمرضى وفقاً لسياسة الخصوصية.'
+                      : 'Sessions use clinic reference identifiers only without storing patient PII per our Privacy Policy.'}
                   </span>
                 </div>
 
