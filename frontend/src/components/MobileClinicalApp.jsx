@@ -119,6 +119,9 @@ export default function MobileClinicalApp({
   const streamRef = useRef(null)
   const wakeLockRef = useRef(null)
   const fileInputRef = useRef(null)
+  const audioCtxRef = useRef(null)
+  const rafRef = useRef(null)
+  const speechFramesRef = useRef(0)
 
   useEffect(() => {
     setDialect(defaultDialect || 'المصرية')
@@ -148,10 +151,15 @@ export default function MobileClinicalApp({
 
   const cleanupRecording = () => {
     clearInterval(timerRef.current)
+    cancelAnimationFrame(rafRef.current)
     releaseWakeLock()
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop())
       streamRef.current = null
+    }
+    if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+      audioCtxRef.current.close().catch(() => {})
+      audioCtxRef.current = null
     }
   }
 
@@ -216,6 +224,34 @@ export default function MobileClinicalApp({
         if (e.data && e.data.size > 0) chunksRef.current.push(e.data)
       }
       rec.start(1000)
+      speechFramesRef.current = 0
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext
+        if (AudioContextClass) {
+          const ctx = new AudioContextClass()
+          audioCtxRef.current = ctx
+          const src = ctx.createMediaStreamSource(stream)
+          const analyser = ctx.createAnalyser()
+          analyser.fftSize = 256
+          src.connect(analyser)
+          const timeDomain = new Uint8Array(analyser.fftSize)
+          const monitor = () => {
+            analyser.getByteTimeDomainData(timeDomain)
+            let sumSq = 0
+            for (let i = 0; i < timeDomain.length; i++) {
+              const norm = (timeDomain[i] - 128) / 128
+              sumSq += norm * norm
+            }
+            if (Math.sqrt(sumSq / timeDomain.length) > 0.022) {
+              speechFramesRef.current += 1
+            }
+            rafRef.current = requestAnimationFrame(monitor)
+          }
+          monitor()
+        }
+      } catch {
+        // fallback to server-side silence verification
+      }
       setRecState('recording')
       if (seconds === 0) setSeconds(0)
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
@@ -339,6 +375,16 @@ export default function MobileClinicalApp({
 
     if (!payload || payload.blob.size < 200) {
       setError(isAr ? 'لم يتم التقاط صوت واضح.' : 'No audio captured.')
+      setRecState('idle')
+      return
+    }
+    if (speechFramesRef.current < 8 && lastAudioRef.current === payload) {
+      lastAudioRef.current = null
+      setError(
+        isAr
+          ? 'لم يتم رصد أي حديث مسموع خلال التسجيل. يرجى التحدث بوضوح أمام الميكروفون.'
+          : 'No audible speech detected during recording. Please speak clearly.'
+      )
       setRecState('idle')
       return
     }

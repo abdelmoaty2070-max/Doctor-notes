@@ -75,14 +75,18 @@ class LoginRequest(BaseModel):
 
 
 class SoapNote(BaseModel):
-    transcript: str = Field(default="", description="تفريغ نصي منظم للحوار بين الطبيب والمريض")
-    subjective: str = Field(default="", description="الشكوى الرئيسية وتاريخ المرض الحالي")
-    objective: str = Field(default="", description="الفحص السريري والعلامات الحيوية")
-    assessment: str = Field(default="", description="التقييم الطبي والتشخيص المبدئي")
-    plan: str = Field(default="", description="الخطة العلاجية والإرشادات والمتابعة")
-    medications: List[str] = Field(default_factory=list, description="قائمة الأدوية والجرعات")
-    follow_up_tasks: List[str] = Field(default_factory=list, description="مهام المتابعة والفحوصات والتحاليل المطلوبة")
-    clinical_summary: str = Field(default="", description="ملخص إكلينيكي مركز في سطر واحد")
+    has_audible_speech: bool = Field(
+        default=True,
+        description="ضع False إذا كان التسجيل صامتاً أو ضوضاء فقط أو لا يحتوي على كلام بشري واضح ومسموع",
+    )
+    transcript: str = Field(default="", description="تفريغ نصي حرفي لما قيل فعلياً في التسجيل فقط بدون أي تأليف")
+    subjective: str = Field(default="", description="الشكوى الرئيسية المذكورة فعلياً في الصوت فقط")
+    objective: str = Field(default="", description="الفحص السريري والعلامات الحيوية المذكورة فعلياً فقط")
+    assessment: str = Field(default="", description="التقييم الطبي المذكور في الجلسة فقط")
+    plan: str = Field(default="", description="الخطة العلاجية المذكورة في الجلسة فقط")
+    medications: List[str] = Field(default_factory=list, description="الأدوية المذكورة صراحة في الصوت فقط")
+    follow_up_tasks: List[str] = Field(default_factory=list, description="مهام المتابعة المذكورة صراحة فقط")
+    clinical_summary: str = Field(default="", description="ملخص لما قيل فعلياً في سطر واحد")
 
 
 class SaveSessionRequest(BaseModel):
@@ -201,7 +205,7 @@ def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=28_
         if time.time() - start_ts > 50:
             break
 
-        config_kwargs = {"temperature": 0.2}
+        config_kwargs = {"temperature": 0.0}
         if json_mode:
             config_kwargs["response_mime_type"] = "application/json"
             if schema is not None:
@@ -286,14 +290,15 @@ def parse_soap_json(raw_text: str) -> dict:
         return s or fallback
 
     return {
-        "transcript": clean_str(data.get("transcript"), "تم تفريغ الحوار الصوتي واستخلاص الملاحظات الإكلينيكية."),
+        "has_audible_speech": bool(data.get("has_audible_speech", True)),
+        "transcript": str(data.get("transcript") or "").strip(),
         "subjective": clean_str(data.get("subjective")),
         "objective": clean_str(data.get("objective")),
         "assessment": clean_str(data.get("assessment")),
         "plan": clean_str(data.get("plan")),
         "medications": clean_list(data.get("medications")),
         "follow_up_tasks": clean_list(data.get("follow_up_tasks")),
-        "clinical_summary": clean_str(data.get("clinical_summary"), "تم توثيق الجلسة الطبية بنجاح."),
+        "clinical_summary": clean_str(data.get("clinical_summary"), "تم توثيق الجلسة الطبية."),
     }
 
 
@@ -358,18 +363,16 @@ async def process_audio(
 
         context_clause = f"\nمعطيات وملاحظات أولية مسجلة مسبقاً عن الحالة: {context_notes}\n" if context_notes.strip() else ""
         prompt = (
-            f"أنت موثق طبي إكلينيكي محترف (AI Medical Scribe - أداة توثيق إداري بدون اتخاذ قرارات طبية مستقلة). "
-            f"استمع لهذا الحوار الطبي بين الطبيب ({doctor_name}، تخصص: {specialty}) والمريض المتحدث باللهجة {dialect}. "
-            f"{context_clause}"
-            "وثّق ما ورد في الجلسة بدقة وأمانة دون اختلاق معلومات غير مذكورة، ولا تسجل أي أسماء شخصية أو أرقام هواتف في النص (استخدم كلمة المريض فقط)، وأرجع JSON فقط بالمفاتيح التالية:\n"
-            '{"transcript":"تفريغ نصي مرتب للحوار بصيغة الطبيب: ... المريض: ...",'
-            '"subjective":"الشكوى الرئيسية وتفاصيل التاريخ المرضي المذكورة",'
-            '"objective":"الفحص السريري والعلامات الحيوية المذكورة أو غير مذكور في التسجيل",'
-            '"assessment":"التقييم أو الانطباع الطبي المذكور في الجلسة",'
-            '"plan":"الخطة العلاجية والفحوصات والإرشادات مرقمة",'
-            '"medications":["الدواء والجرعة والتكرار كما ذُكر"],'
-            '"follow_up_tasks":["مهام المتابعة أو التحاليل المطلوبة"],'
-            '"clinical_summary":"ملخص إكلينيكي مركز في سطر واحد"}'
+            f"أنت موثق طبي صوتي صارم الدقة (Strict Verbatim AI Medical Scribe). "
+            f"مهمتك تفريغ وتوثيق ما يُنطق فعلياً في هذا الملف الصوتي بين الطبيب ({doctor_name}، تخصص: {specialty}) والمريض باللهجة {dialect}. "
+            f"{context_clause}\n"
+            "قواعد صارمة جداً لمنع الاختلاق (Zero Hallucination Rules):\n"
+            "1. إذا كان الملف الصوتي صامتاً، أو به هواء/وش/ضوضاء خلفية فقط، أو نقرات بدون كلام بشري واضح ومفهوم، "
+            "يجب حتماً أن تجعل \"has_audible_speech\": false وتترك \"transcript\": \"\" وجميع الحقول الأخرى فارغة تماماً — إياك أن تؤلف أو تخترع أي مريض أو أعراض أو صداع أو ضغط أو أدوية من خيالك!\n"
+            "2. حتى لو وُجد كلام قصير غير طبي (مثل تجربة الميكروفون: ألو، واحد اثنين)، اجعل \"has_audible_speech\": false ولا تؤلف تقريراً طبياً.\n"
+            "3. عند وجود حوار طبي حقيقي مسموع فقط، اجعل \"has_audible_speech\": true ووثّق فقط ما ذُكر صراحةً في الصوت دون إضافة أي رقم أو تشخيص أو دواء لم يُنطق (وأي قسم لم يُذكر اكتب فيه 'غير مذكور في التسجيل'). لا تسجل أسماء شخصية للمريض.\n"
+            "أرجع JSON فقط بالمفاتيح التالية:\n"
+            '{"has_audible_speech":true,"transcript":"","subjective":"","objective":"","assessment":"","plan":"","medications":[],"follow_up_tasks":[],"clinical_summary":""}'
         )
 
         audio_part = types.Part.from_bytes(data=audio_bytes, mime_type=mime_type)
@@ -380,6 +383,18 @@ async def process_audio(
             timeout_ms=timeout_ms,
         )
         soap_data = parse_soap_json(raw_text)
+        transcript_clean = soap_data.get("transcript", "").strip()
+        no_speech_markers = ["لا يوجد صوت", "صامت", "لا يوجد كلام", "لا يوجد حوار", "no speech", "silence", "silent"]
+        is_silent_transcript = (
+            len(transcript_clean) < 6
+            or any(m in transcript_clean.lower() for m in no_speech_markers)
+        )
+        if not soap_data.get("has_audible_speech") or is_silent_transcript:
+            raise HTTPException(
+                status_code=422,
+                detail="لم يتم رصد أي حديث طبي مسموع في التسجيل (التسجيل صامت أو غير واضح). يرجى التحدث بوضوح أمام الميكروفون ثم إعادة المحاولة.",
+            )
+
         elapsed = round(time.time() - start_ts, 2)
         return {
             "soap": soap_data,

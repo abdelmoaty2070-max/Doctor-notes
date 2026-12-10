@@ -186,6 +186,7 @@ export default function ScribeWorkspace({
   const animFrameRef = useRef(null)
   const streamRef = useRef(null)
   const fileInputRef = useRef(null)
+  const speechFramesRef = useRef(0)
 
   useEffect(() => {
     if (initialPatient?.name) {
@@ -264,13 +265,25 @@ export default function ScribeWorkspace({
       audioCtxRef.current = audioCtx
       const source = audioCtx.createMediaStreamSource(stream)
       const analyser = audioCtx.createAnalyser()
-      analyser.fftSize = 32
+      analyser.fftSize = 256
       source.connect(analyser)
       const dataArray = new Uint8Array(analyser.frequencyBinCount)
+      const timeDomain = new Uint8Array(analyser.fftSize)
 
       const update = () => {
         analyser.getByteFrequencyData(dataArray)
-        const next = [0, 1, 2, 3, 4].map((i) =>
+        analyser.getByteTimeDomainData(timeDomain)
+        let sumSq = 0
+        for (let i = 0; i < timeDomain.length; i++) {
+          const norm = (timeDomain[i] - 128) / 128
+          sumSq += norm * norm
+        }
+        const rms = Math.sqrt(sumSq / timeDomain.length)
+        if (rms > 0.022) {
+          speechFramesRef.current += 1
+        }
+
+        const next = [0, 2, 4, 6, 8].map((i) =>
           Math.max(22, Math.min(100, Math.round(((dataArray[i] || 0) / 255) * 100)))
         )
         setMicBars(next)
@@ -308,6 +321,7 @@ export default function ScribeWorkspace({
       }
 
       recorder.start(1000)
+      speechFramesRef.current = 0
       setStatus('recording')
       setSeconds(0)
       timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
@@ -407,6 +421,16 @@ export default function ScribeWorkspace({
     }
     if (!payload || payload.blob.size < 200) {
       setError(isAr ? 'لم يتم التقاط صوت واضح.' : 'No clear audio captured.')
+      setStatus('idle')
+      return
+    }
+    if (audioCtxRef.current && speechFramesRef.current < 8) {
+      lastAudioRef.current = null
+      setError(
+        isAr
+          ? 'لم يتم رصد أي صوت أو حديث مسموع خلال التسجيل. يرجى التحدث بوضوح في الميكروفون.'
+          : 'No audible speech was detected during recording. Please speak clearly into the microphone.'
+      )
       setStatus('idle')
       return
     }
