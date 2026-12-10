@@ -20,7 +20,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onPreviewMobile }) 
             <Stethoscope className="w-5 h-5" />
           </div>
           <span className="font-extrabold text-slate-900 text-xl tracking-tight">
-            ClinicalSteps
+            Doctor Notes
           </span>
         </div>
 
@@ -115,7 +115,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onPreviewMobile }) 
               <div className="w-16 h-16 rounded-full bg-[#6E2B35] text-white font-extrabold text-2xl flex items-center justify-center mx-auto mb-4 shadow-md">
                 <Stethoscope className="w-8 h-8" />
               </div>
-              <h2 className="text-xl font-extrabold text-slate-900">ClinicalSteps</h2>
+              <h2 className="text-xl font-extrabold text-slate-900">Doctor Notes</h2>
               <p className="text-xs font-bold text-[#6E2B35] mt-1">
                 {isAr ? 'التوثيق الإكلينيكي الذكي' : 'Ambient Clinical Scribe'}
               </p>

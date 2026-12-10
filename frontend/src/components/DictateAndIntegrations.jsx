@@ -485,7 +485,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
           </div>
 
           <div className="text-[10px] text-slate-400 px-2">
-            ClinicalSteps v2.0
+            Doctor Notes v2.0
           </div>
         </div>
 
@@ -625,7 +625,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                   <p>
                     {isAr
                       ? 'وفقاً لمبادئ اللائحة العامة لحماية البيانات (GDPR - المادة 5 المتعلقة بتقليل البيانات)، لا يطلب النظام ولا يخزن أسماء المرضى أو أرقام هواتفهم أو بيانات هويتهم الشخصية. يتم ربط الجلسات حصرياً عبر كود مرجعي داخلي (Patient Identifier مثل PT-1042) يعرفه الطبيب أو نظام استقبال العيادة المحلي فقط.'
-                      : 'In accordance with GDPR data minimization principles, ClinicalSteps does not collect or store patient names, phone numbers, or national IDs. Sessions are organized strictly by non-identifying clinic reference codes (e.g. PT-1042) mapped only within the clinic.'}
+                      : 'In accordance with GDPR data minimization principles, Doctor Notes does not collect or store patient names, phone numbers, or national IDs. Sessions are organized strictly by non-identifying clinic reference codes (e.g. PT-1042) mapped only within the clinic.'}
                   </p>
                 </div>
 
@@ -651,7 +651,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                   <p>
                     {isAr
                       ? 'يعمل النظام كمساعد توثيق إداري لتوفير وقت الكتابة للطبيب، ولا يُصنف كجهاز طبي تشخيصي مستقل. تقع مراجعة المسودة النهائية واعتمادها الطبي على عاتق الطبيب المعالج قبل الطباعة أو الإرفاق بسجل العيادة.'
-                      : 'ClinicalSteps operates strictly as an administrative documentation scribe and not an autonomous diagnostic medical device. Final review and clinical sign-off remain with the treating clinician.'}
+                      : 'Doctor Notes operates strictly as an administrative documentation scribe and not an autonomous diagnostic medical device. Final review and clinical sign-off remain with the treating clinician.'}
                   </p>
                 </div>
               </div>

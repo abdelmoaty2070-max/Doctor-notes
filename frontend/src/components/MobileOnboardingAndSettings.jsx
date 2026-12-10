@@ -567,7 +567,7 @@ export function MobileSettingsScreen({
         </div>
 
         <p className="text-center text-[11px] text-slate-400 pb-4">
-          ClinicalSteps Mobile v2.4 (Build 20261210)
+          Doctor Notes Mobile v2.4 (Build 20261210)
         </p>
       </div>
     </div>
