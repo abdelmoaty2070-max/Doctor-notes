@@ -4,8 +4,10 @@ import json
 import time
 from datetime import datetime
 from typing import Optional, List
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+import urllib.parse
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 from backend.db import (
@@ -434,20 +436,69 @@ def verify_device(req: VerifyDeviceRequest):
     }
 
 
-@app.post("/api/auth/google-sync")
-def google_sync(req: GoogleSyncRequest):
-    """Verify Supabase Google OAuth access_token, enforce 1-mobile + 1-desktop sync, and sync doctor profile."""
-    from backend.db import get_supabase_config
+@app.get("/api/auth/google/start")
+def google_oauth_start(request: Request):
+    """Redirect directly to Google OAuth using clinicalsteps.com callback (zero Supabase branding)."""
+    client_id = (os.getenv("GOOGLE_CLIENT_ID") or "").strip()
+    if not client_id:
+        raise HTTPException(status_code=503, detail="لم يتم ضبط GOOGLE_CLIENT_ID في إعدادات الخادم بعد.")
+    base_url = "https://clinicalsteps.com"
+    redirect_uri = f"{base_url}/api/auth/google/callback"
+    params = urllib.parse.urlencode(
+        {
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "prompt": "select_account",
+        }
+    )
+    return RedirectResponse(url=f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+@app.get("/api/auth/google/callback")
+def google_oauth_callback(code: Optional[str] = None, error: Optional[str] = None):
+    """Exchange Google authorization code directly on clinicalsteps.com and return access_token to app."""
+    if error or not code:
+        return RedirectResponse(url="https://clinicalsteps.com/?auth_error=cancelled")
+
+    client_id = (os.getenv("GOOGLE_CLIENT_ID") or "").strip()
+    client_secret = (os.getenv("GOOGLE_CLIENT_SECRET") or "").strip()
+    redirect_uri = "https://clinicalsteps.com/api/auth/google/callback"
+
     import httpx as _httpx
 
-    sb_url, sb_key = get_supabase_config()
-    if not sb_url or not sb_key:
-        raise HTTPException(status_code=503, detail="خدمة المصادقة غير متاحة حالياً")
+    try:
+        tok_res = _httpx.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "code": code,
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "redirect_uri": redirect_uri,
+                "grant_type": "authorization_code",
+            },
+            timeout=12.0,
+        )
+        if tok_res.status_code != 200:
+            return RedirectResponse(url="https://clinicalsteps.com/?auth_error=token_failed")
+        access_token = tok_res.json().get("access_token", "")
+        if not access_token:
+            return RedirectResponse(url="https://clinicalsteps.com/?auth_error=no_token")
+        return RedirectResponse(url=f"https://clinicalsteps.com/#google_access_token={access_token}")
+    except Exception:
+        return RedirectResponse(url="https://clinicalsteps.com/?auth_error=network")
+
+
+@app.post("/api/auth/google-sync")
+def google_sync(req: GoogleSyncRequest):
+    """Verify Google OAuth access_token directly via Google userinfo API, enforce dual-device sync, and sync doctor profile."""
+    import httpx as _httpx
 
     try:
         r = _httpx.get(
-            f"{sb_url}/auth/v1/user",
-            headers={"apikey": sb_key, "Authorization": f"Bearer {req.access_token}"},
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {req.access_token}"},
             timeout=10.0,
         )
         if r.status_code != 200:
@@ -462,8 +513,7 @@ def google_sync(req: GoogleSyncRequest):
     if not g_email:
         raise HTTPException(status_code=400, detail="لم يتم استلام البريد الإلكتروني من حساب Google.")
 
-    meta = g_user.get("user_metadata") or {}
-    g_name = (req.name or meta.get("full_name") or meta.get("name") or g_email.split("@")[0]).strip()
+    g_name = (req.name or g_user.get("name") or g_email.split("@")[0]).strip()
     dtype = "desktop" if (req.device_type or "").lower() == "desktop" else "mobile"
     incoming_device = req.device_id.strip()
 

@@ -5,19 +5,17 @@
  */
 const DEVICE_ID_KEY = 'cs_device_uid_v1'
 const DOCTOR_SESSION_KEY = 'cs_doctor_session_v1'
-const SUPABASE_AUTH_URL = 'https://jfcylymbqcbhebcdzdua.supabase.co/auth/v1/authorize'
 
 export function startGoogleOAuthLogin() {
-  const redirectTo = encodeURIComponent(window.location.origin + '/')
-  window.location.href = `${SUPABASE_AUTH_URL}?provider=google&redirect_to=${redirectTo}`
+  window.location.href = '/api/auth/google/start'
 }
 
 export function extractGoogleOAuthTokenFromHash() {
   try {
     const hash = window.location.hash || ''
-    if (!hash.includes('access_token=')) return null
+    if (!hash.includes('google_access_token=') && !hash.includes('access_token=')) return null
     const params = new URLSearchParams(hash.replace(/^#/, ''))
-    const token = params.get('access_token')
+    const token = params.get('google_access_token') || params.get('access_token')
     if (token && window.history?.replaceState) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }
