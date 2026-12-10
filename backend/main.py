@@ -14,6 +14,12 @@ from backend.db import (
     db_upsert_patient,
     db_save_session,
     db_list_sessions,
+    db_find_doctor_by_email,
+    db_register_doctor,
+    db_update_doctor_login,
+    db_list_all_doctors,
+    verify_password,
+    _public_doctor_dict,
 )
 
 load_dotenv()
@@ -29,16 +35,36 @@ app.add_middleware(
 )
 
 
-class LoginRequest(BaseModel):
-    email: Optional[str] = "doctor@clinic.ai"
-    password: Optional[str] = ""
-    name: Optional[str] = "د. السيد إبراهيم"
-    specialty: Optional[str] = "جراحة قلب وأوعية دموية"
-    clinic: Optional[str] = "عيادة الرعاية الذكية"
+class RegisterRequest(BaseModel):
+    name: str
+    email: str
+    phone: str
+    password: str
+    specialty: str
+    clinic: Optional[str] = "عيادة خاصة"
     country: Optional[str] = "مصر"
-    region: Optional[str] = "القاهرة"
-    role: Optional[str] = "مدير عيادة / استشاري"
-    team_size: Optional[str] = "2-10"
+    region: Optional[str] = ""
+    role: Optional[str] = "طبيب"
+    team_size: Optional[str] = "1"
+    device_id: str
+    device_label: Optional[str] = ""
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+    device_id: str
+    device_label: Optional[str] = ""
+
+
+class VerifyDeviceRequest(BaseModel):
+    email: str
+    device_id: str
+
+
+class AdminUnlockDeviceRequest(BaseModel):
+    admin_password: str
+    email: str
 
 
 class SoapNote(BaseModel):
@@ -301,21 +327,79 @@ def health():
     }
 
 
+ADMIN_SECRET = (os.getenv("ADMIN_PASSWORD") or "Saeed2026!").strip()
+
+
+@app.post("/api/auth/register")
+def register(req: RegisterRequest):
+    if not req.name.strip() or not req.email.strip() or not req.phone.strip() or len(req.password) < 4:
+        raise HTTPException(
+            status_code=400,
+            detail="يرجى إدخال الاسم والبريد الإلكتروني ورقم الهاتف وكلمة مرور (4 أحرف على الأقل).",
+        )
+    existing = db_find_doctor_by_email(req.email)
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail="هذا البريد الإلكتروني مسجل مسبقاً. يرجى استخدام تبويب (تسجيل الدخول).",
+        )
+    doctor = db_register_doctor(req.model_dump())
+    return {"token": f"dn-auth-{doctor['id']}", "doctor": doctor}
+
+
 @app.post("/api/auth/login")
 def login(req: LoginRequest):
-    return {
-        "token": "dn-pro-session-2026",
-        "doctor": {
-            "name": req.name or "د. السيد إبراهيم",
-            "specialty": req.specialty or "جراحة قلب وأوعية دموية",
-            "clinic": req.clinic or "عيادة الرعاية الذكية",
-            "country": req.country or "مصر",
-            "region": req.region or "القاهرة",
-            "role": req.role or "مدير عيادة / استشاري",
-            "team_size": req.team_size or "2-10",
-            "email": req.email or "doctor@clinic.ai",
-        },
-    }
+    if not req.email.strip() or not req.password:
+        raise HTTPException(status_code=400, detail="يرجى إدخال البريد الإلكتروني وكلمة المرور.")
+
+    existing = db_find_doctor_by_email(req.email)
+    if not existing or not verify_password(req.password, existing.get("password_hash", "")):
+        raise HTTPException(status_code=401, detail="البريد الإلكتروني أو كلمة المرور غير صحيحة.")
+
+    bound_device = (existing.get("device_id") or "").strip()
+    incoming_device = req.device_id.strip()
+
+    # Single-Device Enforcement: if unlocked ("UNLOCKED"), bind to this new device; otherwise reject different devices!
+    if bound_device and bound_device != "UNLOCKED" and bound_device != incoming_device:
+        old_label = existing.get("device_label") or "جهاز مسجل سابقاً"
+        raise HTTPException(
+            status_code=403,
+            detail=f"هذا الحساب مرتبط بجهاز آخر ({old_label}) ولا يمكن فتحه من جهاز مختلف لمنع مشاركة الحسابات. لتغيير جهازك يرجى التواصل مع الدعم الفني.",
+        )
+
+    if not bound_device or bound_device == "UNLOCKED":
+        db_update_doctor_login(req.email, device_id=incoming_device, device_label=req.device_label)
+    else:
+        db_update_doctor_login(req.email)
+
+    return {"token": f"dn-auth-{existing.get('id')}", "doctor": _public_doctor_dict(existing)}
+
+
+@app.post("/api/auth/verify-device")
+def verify_device(req: VerifyDeviceRequest):
+    existing = db_find_doctor_by_email(req.email)
+    if not existing:
+        return {"valid": False}
+    bound = (existing.get("device_id") or "").strip()
+    if bound and bound != "UNLOCKED" and bound != req.device_id.strip():
+        return {"valid": False, "reason": "device_mismatch"}
+    return {"valid": True, "doctor": _public_doctor_dict(existing)}
+
+
+@app.get("/api/admin/subscribers")
+def admin_list_subscribers(admin_password: str):
+    if admin_password.strip() != ADMIN_SECRET:
+        raise HTTPException(status_code=401, detail="كلمة مرور الإدارة غير صحيحة")
+    doctors = db_list_all_doctors()
+    return {"total": len(doctors), "subscribers": doctors}
+
+
+@app.post("/api/admin/unlock-device")
+def admin_unlock_device(req: AdminUnlockDeviceRequest):
+    if req.admin_password.strip() != ADMIN_SECRET:
+        raise HTTPException(status_code=401, detail="كلمة مرور الإدارة غير صحيحة")
+    db_update_doctor_login(req.email, device_id="UNLOCKED", device_label="تم فك القفل بواسطة الإدارة")
+    return {"status": "unlocked", "email": req.email}
 
 
 @app.post("/api/sessions/process")

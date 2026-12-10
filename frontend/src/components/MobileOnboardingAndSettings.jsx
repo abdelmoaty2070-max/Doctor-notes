@@ -19,15 +19,20 @@ import {
   User,
 } from 'lucide-react'
 import { SPECIALTIES } from '../data/clinicalCatalog'
+import { getDeviceIdentity } from '../utils/deviceAuth'
 
 export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
   const isAr = lang === 'ar'
   const [slide, setSlide] = useState(0)
-  const [showPinSetup, setShowPinSetup] = useState(false)
-  const [pinInput, setPinInput] = useState('')
-  const [doctorName, setDoctorName] = useState(isAr ? 'د. السيد إبراهيم' : 'Dr. El-Sayed Ibrahim')
-  const [clinicName, setClinicName] = useState(isAr ? 'عيادة الرعاية الذكية' : 'Smart Care Clinic')
+  const [authMode, setAuthMode] = useState('register') // 'register' | 'login'
+  const [doctorName, setDoctorName] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [password, setPassword] = useState('')
+  const [clinicName, setClinicName] = useState('')
   const [specialty, setSpecialty] = useState(SPECIALTIES[0][lang])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const slides = isAr
     ? [
@@ -67,21 +72,50 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
         },
       ]
 
-  const completeLogin = (pinCode = '') => {
-    if (pinCode) {
-      try {
-        localStorage.setItem('dn_mobile_pin', pinCode)
-      } catch {
-        // ignore
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    const { deviceId, deviceLabel } = getDeviceIdentity()
+
+    try {
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login'
+      const body =
+        authMode === 'register'
+          ? {
+              name: doctorName.trim(),
+              email: email.trim(),
+              phone: phone.trim(),
+              password,
+              specialty,
+              clinic: clinicName.trim() || (isAr ? 'عيادة خاصة' : 'Private Clinic'),
+              country: isAr ? 'مصر' : 'Egypt',
+              region: '',
+              device_id: deviceId,
+              device_label: deviceLabel,
+            }
+          : {
+              email: email.trim(),
+              password,
+              device_id: deviceId,
+              device_label: deviceLabel,
+            }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data.detail || (isAr ? 'تعذر إتمام العملية' : 'Authentication failed'))
       }
+      onFinish(data.doctor)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
     }
-    onFinish({
-      name: doctorName.trim() || (isAr ? 'د. السيد إبراهيم' : 'Dr. El-Sayed Ibrahim'),
-      specialty,
-      clinic: clinicName.trim() || (isAr ? 'عيادة الرعاية الذكية' : 'Smart Care Clinic'),
-      country: isAr ? 'مصر' : 'Egypt',
-      region: isAr ? 'القاهرة' : 'Cairo',
-    })
   }
 
   return (
@@ -147,86 +181,180 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
           </div>
         </div>
       ) : (
-        <div className="relative z-10 my-auto py-4 max-w-md mx-auto w-full">
-          <div className="w-14 h-14 rounded-2xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center mb-5">
-            <Lock className="w-7 h-7" />
+        <form onSubmit={handleAuthSubmit} className="relative z-10 my-auto py-3 max-w-md mx-auto w-full">
+          <div className="w-12 h-12 rounded-2xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center mb-4">
+            <Lock className="w-6 h-6" />
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-            {isAr ? 'دخول سريع وآمن للعيادة' : 'Log in quickly and securely'}
+          <h1 className="text-2xl font-extrabold text-slate-900 leading-tight">
+            {authMode === 'register'
+              ? isAr
+                ? 'إنشاء حساب طبيب جديد'
+                : 'Create Clinician Account'
+              : isAr
+              ? 'تسجيل الدخول لحسابك'
+              : 'Sign in to your account'}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1.5 mb-5">
+          <p className="text-xs text-slate-500 mt-1 mb-4">
             {isAr
-              ? 'اضبط اسمك وتخصصك، ويمكنك تفعيل رمز PIN سريع لحماية التطبيق على هاتفك.'
-              : 'Confirm your clinician profile and optionally set a quick PIN lock.'}
+              ? 'يُربط الحساب تلقائياً بجهازك الحالي فقط لمنع مشاركة الحسابات ولن تظهر شاشات البداية مجدداً.'
+              : 'Your account binds automatically to this device for security and stays signed in.'}
           </p>
 
-          <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+          {/* Toggle Register / Login */}
+          <div className="grid grid-cols-2 bg-[#EFE7E1] p-1 rounded-xl mb-4 text-xs font-extrabold">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('register')
+                setError('')
+              }}
+              className={`py-2 rounded-lg transition cursor-pointer ${
+                authMode === 'register' ? 'bg-[#6E2B35] text-white shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              {isAr ? 'حساب جديد' : 'Register'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('login')
+                setError('')
+              }}
+              className={`py-2 rounded-lg transition cursor-pointer ${
+                authMode === 'login' ? 'bg-[#6E2B35] text-white shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              {isAr ? 'تسجيل الدخول' : 'Sign In'}
+            </button>
+          </div>
+
+          <div className="space-y-3 bg-white p-4 rounded-2xl border border-[#DFC9BF]/80 shadow-2xs">
+            {authMode === 'register' && (
+              <>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    {isAr ? 'اسم الطبيب بالكامل *' : 'Full Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={doctorName}
+                    onChange={(e) => setDoctorName(e.target.value)}
+                    placeholder={isAr ? 'مثال: د. أحمد محمد' : 'e.g. Dr. Ahmed Mohamed'}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#6E2B35]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      {isAr ? 'رقم الهاتف / واتساب *' : 'Phone / WhatsApp *'}
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      dir="ltr"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+2010..."
+                      className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono font-bold outline-none focus:border-[#6E2B35]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      {isAr ? 'التخصص الطبي *' : 'Specialty *'}
+                    </label>
+                    <select
+                      value={specialty}
+                      onChange={(e) => setSpecialty(e.target.value)}
+                      className="w-full px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none"
+                    >
+                      {SPECIALTIES.map((s, i) => (
+                        <option key={i} value={s[lang]}>
+                          {s[lang]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    {isAr ? 'اسم العيادة أو المستشفى' : 'Clinic / Hospital'}
+                  </label>
+                  <input
+                    type="text"
+                    value={clinicName}
+                    onChange={(e) => setClinicName(e.target.value)}
+                    placeholder={isAr ? 'مثال: عيادة الرعاية الذكية' : 'Smart Care Clinic'}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none"
+                  />
+                </div>
+              </>
+            )}
+
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                {isAr ? 'اسم الطبيب' : 'Clinician Name'}
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                {isAr ? 'البريد الإلكتروني *' : 'Email Address *'}
               </label>
               <input
-                type="text"
-                value={doctorName}
-                onChange={(e) => setDoctorName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none focus:border-[#6E2B35]"
+                type="email"
+                required
+                dir="ltr"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="doctor@clinic.com"
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono outline-none focus:border-[#6E2B35]"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                  {isAr ? 'التخصص' : 'Specialty'}
-                </label>
-                <select
-                  value={specialty}
-                  onChange={(e) => setSpecialty(e.target.value)}
-                  className="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none"
-                >
-                  {SPECIALTIES.map((s, i) => (
-                    <option key={i} value={s[lang]}>
-                      {s[lang]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                  {isAr ? 'العيادة / المستشفى' : 'Clinic'}
-                </label>
-                <input
-                  type="text"
-                  value={clinicName}
-                  onChange={(e) => setClinicName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                {isAr ? 'كلمة المرور *' : 'Password *'}
+              </label>
+              <input
+                type="password"
+                required
+                minLength={4}
+                dir="ltr"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••"
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-[#6E2B35]"
+              />
             </div>
 
-            {showPinSetup && (
-              <div className="pt-2">
-                <label className="block text-[11px] font-bold text-[#6E2B35] mb-1">
-                  {isAr ? 'اختر رمز مرور من 4 أرقام (PIN):' : 'Set 4-digit PIN passcode:'}
-                </label>
-                <input
-                  type="password"
-                  maxLength={4}
-                  inputMode="numeric"
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
-                  placeholder="••••"
-                  className="w-full px-3 py-2 rounded-xl bg-[#F6EEEA] border border-[#DFC9BF] text-center tracking-[0.5em] font-mono text-base font-extrabold outline-none"
-                />
-              </div>
+            {error && (
+              <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
+                {error}
+              </p>
             )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-sm shadow-md transition cursor-pointer disabled:opacity-60"
+            >
+              {loading
+                ? isAr
+                  ? 'جاري التحقق وربط الجهاز...'
+                  : 'Verifying device...'
+                : authMode === 'register'
+                ? isAr
+                  ? 'إنشاء الحساب وربطه بهذا الجهاز'
+                  : 'Create Account & Bind Device'
+                : isAr
+                ? 'دخول آمن'
+                : 'Sign In'}
+            </button>
           </div>
-        </div>
+        </form>
       )}
 
-      {/* Bottom CTA Buttons */}
-      <div className="relative z-10 max-w-md mx-auto w-full space-y-2.5">
-        {slide < 4 ? (
+      {/* Bottom CTA Button only for slides 0..3 */}
+      {slide < 4 && (
+        <div className="relative z-10 max-w-md mx-auto w-full">
           <button
             type="button"
             onClick={() => setSlide(slide + 1)}
@@ -234,34 +362,14 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
           >
             {slide === 3
               ? isAr
-                ? 'البدء مع Doctor Notes'
-                : 'Begin with Doctor Notes'
+                ? 'متابعة للتسجيل'
+                : 'Continue to Sign Up'
               : isAr
               ? 'التالي'
               : 'Next'}
           </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => completeLogin(pinInput)}
-              className="w-full py-4 rounded-2xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-sm shadow-lg shadow-[#6E2B35]/15 transition cursor-pointer"
-            >
-              {isAr ? 'الدخول السريع إلى الجلسات' : 'Enter Clinical Sessions'}
-            </button>
-
-            {!showPinSetup && (
-              <button
-                type="button"
-                onClick={() => setShowPinSetup(true)}
-                className="w-full py-3.5 rounded-2xl bg-[#F1E5DF]/90 hover:bg-[#EBDAD2] text-[#6E2B35] font-bold text-sm transition cursor-pointer"
-              >
-                {isAr ? 'تعيين رمز قفل سريع (PIN)' : 'Set passcode'}
-              </button>
-            )}
-          </>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

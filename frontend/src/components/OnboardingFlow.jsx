@@ -15,24 +15,30 @@ import {
   ROLES,
   TEAM_SIZES,
 } from '../data/clinicalCatalog'
+import { getDeviceIdentity } from '../utils/deviceAuth'
 
 export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPreviewMobile }) {
   const isAr = lang === 'ar'
+  const [authMode, setAuthMode] = useState('register') // 'register' | 'login'
   const [step, setStep] = useState(1)
-  const [firstName, setFirstName] = useState(isAr ? 'د. السيد' : 'Dr. El-Sayed')
-  const [lastName, setLastName] = useState(isAr ? 'إبراهيم' : 'Ibrahim')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [password, setPassword] = useState('')
   const [countryCode, setCountryCode] = useState('EG')
   const [role, setRole] = useState(ROLES[0][lang])
   const [specialty, setSpecialty] = useState(SPECIALTIES[0][lang])
   const [specQuery, setSpecQuery] = useState('')
   const [specOpen, setSpecOpen] = useState(false)
-  const [clinicName, setClinicName] = useState(isAr ? 'عيادة الرعاية الذكية' : 'Smart Care Clinic')
+  const [clinicName, setClinicName] = useState('')
   const [region, setRegion] = useState('القاهرة')
   const [teamSize, setTeamSize] = useState('2-10')
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   const selectedCountry = COUNTRIES.find((c) => c.code === countryCode) || COUNTRIES[0]
-  const fullName = `${firstName.trim()} ${lastName.trim()}`.trim() || (isAr ? 'د. السيد إبراهيم' : 'Dr. El-Sayed Ibrahim')
+  const fullName = `${firstName.trim()} ${lastName.trim()}`.trim() || (isAr ? 'اسم الطبيب' : 'Clinician Name')
   const avatarLetter = (firstName.replace(/^د\.\s*|^Dr\.\s*/i, '').trim().charAt(0) || 'D').toUpperCase()
 
   const filteredSpecs = SPECIALTIES.filter(
@@ -41,34 +47,52 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
       s.en.toLowerCase().includes(specQuery.toLowerCase())
   )
 
-  const finishOnboarding = async () => {
+  const finishOnboarding = async (e) => {
+    if (e) e.preventDefault()
+    setError('')
     setSubmitting(true)
-    const payload = {
-      name: fullName,
-      specialty,
-      clinic: clinicName.trim() || (isAr ? 'عيادة الرعاية الذكية' : 'Smart Care Clinic'),
-      country: selectedCountry[lang],
-      region,
-      role,
-      team_size: teamSize,
-    }
+    const { deviceId, deviceLabel } = getDeviceIdentity()
+
     try {
-      const res = await fetch('/api/auth/login', {
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login'
+      const payload =
+        authMode === 'register'
+          ? {
+              name: `${firstName.trim()} ${lastName.trim()}`.trim(),
+              email: email.trim(),
+              phone: phone.trim(),
+              password,
+              specialty,
+              clinic: clinicName.trim() || (isAr ? 'عيادة خاصة' : 'Private Clinic'),
+              country: selectedCountry[lang],
+              region,
+              role,
+              team_size: teamSize,
+              device_id: deviceId,
+              device_label: deviceLabel,
+            }
+          : {
+              email: email.trim(),
+              password,
+              device_id: deviceId,
+              device_label: deviceLabel,
+            }
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      if (res.ok) {
-        const data = await res.json()
-        onComplete(data.doctor)
-        return
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(data.detail || (isAr ? 'تعذر إتمام التسجيل' : 'Authentication failed'))
       }
-    } catch {
-      // fallback offline profile
+      onComplete(data.doctor)
+    } catch (err) {
+      setError(err.message)
     } finally {
       setSubmitting(false)
     }
-    onComplete(payload)
   }
 
   return (
@@ -99,11 +123,22 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
           )}
           <button
             type="button"
-            onClick={finishOnboarding}
+            onClick={() => {
+              setAuthMode((m) => (m === 'register' ? 'login' : 'register'))
+              setError('')
+            }}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#6E2B35] border border-[#DFC9BF] text-xs font-bold transition cursor-pointer shadow-xs"
           >
             <Zap className="w-3.5 h-3.5" />
-            <span>{isAr ? 'تخطي الإعداد' : 'Skip setup'}</span>
+            <span>
+              {authMode === 'register'
+                ? isAr
+                  ? 'لدي حساب بالفعل (دخول)'
+                  : 'Existing Account (Sign In)'
+                : isAr
+                ? 'إنشاء حساب طبيب جديد'
+                : 'Create New Account'}
+            </span>
           </button>
 
           <button
@@ -141,7 +176,56 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
             />
           </div>
 
-          {step === 1 ? (
+          {authMode === 'login' ? (
+            <form onSubmit={finishOnboarding} className="space-y-4">
+              <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
+                {isAr ? 'تسجيل الدخول الآمن' : 'Secure Clinician Sign In'}
+              </h1>
+              <p className="text-slate-500 text-sm">
+                {isAr
+                  ? 'يعمل الحساب على جهازك المسجل فقط لمنع مشاركة الحسابات.'
+                  : 'Accounts are bound to your registered device to prevent sharing.'}
+              </p>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  {isAr ? 'البريد الإلكتروني' : 'Email'}
+                </label>
+                <input
+                  type="email"
+                  required
+                  dir="ltr"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  {isAr ? 'كلمة المرور' : 'Password'}
+                </label>
+                <input
+                  type="password"
+                  required
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-sm"
+                />
+              </div>
+              {error && (
+                <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                  {error}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3.5 px-6 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-bold text-sm shadow-lg transition cursor-pointer disabled:opacity-60"
+              >
+                {submitting ? (isAr ? 'جاري الدخول...' : 'Signing in...') : isAr ? 'تسجيل الدخول' : 'Sign In'}
+              </button>
+            </form>
+          ) : step === 1 ? (
             <div>
               <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
                 {isAr ? 'لنخصّص تجربتك الإكلينيكية' : "Let's personalise your experience"}
@@ -263,9 +347,73 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                   )}
                 </div>
 
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      {isAr ? 'البريد الإلكتروني *' : 'Email *'}
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      dir="ltr"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="dr@clinic.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      {isAr ? 'رقم الهاتف / واتساب *' : 'Phone / WhatsApp *'}
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      dir="ltr"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+2010..."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isAr ? 'كلمة المرور *' : 'Password *'}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={4}
+                    dir="ltr"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-[#6E2B35] outline-none text-sm"
+                  />
+                </div>
+
+                {error && (
+                  <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
+                    {error}
+                  </p>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
+                  onClick={() => {
+                    if (!firstName.trim() || !email.trim() || !phone.trim() || password.length < 4) {
+                      setError(
+                        isAr
+                          ? 'يرجى تعبئة الاسم والبريد الإلكتروني ورقم الهاتف وكلمة المرور (4 أحرف على الأقل).'
+                          : 'Please fill name, email, phone, and password (min 4 chars).'
+                      )
+                      return
+                    }
+                    setError('')
+                    setStep(2)
+                  }}
                   className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-bold text-sm shadow-lg shadow-[#6E2B35]/15 transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>{isAr ? 'متابعة لإعداد العيادة' : 'Continue'}</span>
@@ -348,6 +496,12 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
                       : 'Sessions use clinic reference identifiers only without storing patient PII per our Privacy Policy.'}
                   </span>
                 </div>
+
+                {error && (
+                  <p className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
+                    {error}
+                  </p>
+                )}
 
                 <button
                   type="button"

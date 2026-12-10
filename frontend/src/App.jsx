@@ -20,11 +20,22 @@ import { TemplatesView, PatientsView, TasksView } from './components/DirectoryVi
 import { DictateView, SettingsIntegrationsModal } from './components/DictateAndIntegrations'
 import { MobileWalkthrough, MobileSettingsScreen } from './components/MobileOnboardingAndSettings'
 import MobileClinicalApp from './components/MobileClinicalApp'
+import AdminDashboard from './components/AdminDashboard'
 import { DEFAULT_TEMPLATES, UI_TEXT } from './data/clinicalCatalog'
+import {
+  getDeviceIdentity,
+  loadSavedDoctorSession,
+  saveDoctorSession,
+  clearDoctorSession,
+} from './utils/deviceAuth'
 
 export default function App() {
   const [lang, setLang] = useState('ar')
-  const [doctor, setDoctor] = useState(null)
+  const [showAdmin, setShowAdmin] = useState(() =>
+    typeof window !== 'undefined' && window.location.search.includes('admin=1')
+  )
+  // Restore saved doctor session immediately so onboarding NEVER repeats after first registration!
+  const [doctor, setDoctor] = useState(() => loadSavedDoctorSession())
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
@@ -69,6 +80,26 @@ export default function App() {
 
   useEffect(() => {
     if (!doctor) return
+    saveDoctorSession(doctor)
+
+    // Silently verify single-device binding in background
+    if (doctor.email) {
+      const { deviceId } = getDeviceIdentity()
+      fetch('/api/auth/verify-device', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: doctor.email, device_id: deviceId }),
+      })
+        .then((r) => (r.ok ? r.json() : { valid: true }))
+        .then((d) => {
+          if (d && d.valid === false && d.reason === 'device_mismatch') {
+            clearDoctorSession()
+            setDoctor(null)
+          }
+        })
+        .catch(() => {})
+    }
+
     fetch('/api/sessions')
       .then((r) => (r.ok ? r.json() : { sessions: [] }))
       .then((d) => setSessions(d.sessions || []))
@@ -79,6 +110,25 @@ export default function App() {
       .then((d) => setPatients(d.patients || []))
       .catch(() => {})
   }, [doctor])
+
+  const handleLogout = () => {
+    clearDoctorSession()
+    setShowMobileSettings(false)
+    setDoctor(null)
+  }
+
+  if (showAdmin) {
+    return (
+      <AdminDashboard
+        onExit={() => {
+          setShowAdmin(false)
+          if (window.history && window.location.search.includes('admin=1')) {
+            window.history.replaceState({}, '', window.location.pathname)
+          }
+        }}
+      />
+    )
+  }
 
   const toggleLang = () => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))
 
@@ -185,10 +235,7 @@ export default function App() {
         setDefaultDialect={setDefaultDialect}
         defaultTemplateTitle={lang === 'ar' ? templates[0].titleAr : templates[0].titleEn}
         onOpenPrivacy={() => setSettingsModalTab('privacy')}
-        onLogout={() => {
-          setShowMobileSettings(false)
-          setDoctor(null)
-        }}
+        onLogout={handleLogout}
         onBack={() => setShowMobileSettings(false)}
       />
     ) : (
@@ -350,7 +397,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setDoctor(null)}
+            onClick={handleLogout}
             title={lang === 'ar' ? 'تغيير ملف الطبيب / خروج' : 'Switch Clinician Profile'}
             className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
           >

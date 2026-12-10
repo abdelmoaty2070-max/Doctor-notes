@@ -1,6 +1,8 @@
 import os
 import json
 import sqlite3
+import hashlib
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any
 import httpx
@@ -43,6 +45,27 @@ def _sb_headers(key: str) -> Dict[str, str]:
 def init_local_db():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
+    c.execute(
+        """
+        CREATE TABLE IF NOT EXISTS doctors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            phone TEXT NOT NULL,
+            specialty TEXT NOT NULL,
+            clinic TEXT DEFAULT '',
+            country TEXT DEFAULT '',
+            region TEXT DEFAULT '',
+            role TEXT DEFAULT '',
+            team_size TEXT DEFAULT '1',
+            password_hash TEXT NOT NULL,
+            device_id TEXT NOT NULL,
+            device_label TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            last_login_at TEXT NOT NULL
+        )
+        """
+    )
     c.execute(
         """
         CREATE TABLE IF NOT EXISTS patients (
@@ -164,6 +187,176 @@ def db_list_patients() -> List[Dict[str, Any]]:
             }
         )
     return result
+
+
+def hash_password(password: str, salt: Optional[str] = None) -> str:
+    salt_val = salt or secrets.token_hex(12)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt_val.encode("utf-8"), 60_000)
+    return f"{salt_val}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        salt_val, _ = stored_hash.split("$", 1)
+        return secrets.compare_digest(hash_password(password, salt_val), stored_hash)
+    except Exception:
+        return False
+
+
+def _public_doctor_dict(row: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "id": row.get("id"),
+        "name": row.get("name") or "",
+        "email": row.get("email") or "",
+        "phone": row.get("phone") or "",
+        "specialty": row.get("specialty") or "",
+        "clinic": row.get("clinic") or "",
+        "country": row.get("country") or "",
+        "region": row.get("region") or "",
+        "role": row.get("role") or "",
+        "team_size": row.get("team_size") or "1",
+        "device_label": row.get("device_label") or "",
+        "created_at": row.get("created_at") or "",
+        "last_login_at": row.get("last_login_at") or "",
+    }
+
+
+def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:
+    clean_email = email.strip().lower()
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"email": f"eq.{clean_email}", "select": "*", "limit": "1"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200 and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM doctors WHERE email = ? LIMIT 1", (clean_email,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def db_register_doctor(data: Dict[str, Any]) -> Dict[str, Any]:
+    clean_email = data["email"].strip().lower()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    pw_hash = hash_password(data["password"])
+
+    payload = {
+        "name": data["name"].strip(),
+        "email": clean_email,
+        "phone": data["phone"].strip(),
+        "specialty": data["specialty"].strip(),
+        "clinic": (data.get("clinic") or "").strip(),
+        "country": (data.get("country") or "").strip(),
+        "region": (data.get("region") or "").strip(),
+        "role": (data.get("role") or "").strip(),
+        "team_size": (data.get("team_size") or "1").strip(),
+        "password_hash": pw_hash,
+        "device_id": data["device_id"].strip(),
+        "device_label": (data.get("device_label") or "Mobile / Web").strip()[:120],
+        "created_at": now_iso,
+        "last_login_at": now_iso,
+    }
+
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.post(
+                    f"{url}/rest/v1/doctors",
+                    headers=_sb_headers(key),
+                    json=payload,
+                )
+                if r.status_code in (200, 201) and r.json():
+                    return _public_doctor_dict(r.json()[0])
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute(
+        """
+        INSERT INTO doctors (name, email, phone, specialty, clinic, country, region, role, team_size, password_hash, device_id, device_label, created_at, last_login_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            payload["name"], payload["email"], payload["phone"], payload["specialty"],
+            payload["clinic"], payload["country"], payload["region"], payload["role"],
+            payload["team_size"], payload["password_hash"], payload["device_id"],
+            payload["device_label"], now_iso, now_iso,
+        ),
+    )
+    doc_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    payload["id"] = doc_id
+    return _public_doctor_dict(payload)
+
+
+def db_update_doctor_login(email: str, device_id: Optional[str] = None, device_label: Optional[str] = None):
+    clean_email = email.strip().lower()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    patch = {"last_login_at": now_iso}
+    if device_id is not None:
+        patch["device_id"] = device_id
+    if device_label is not None:
+        patch["device_label"] = device_label[:120]
+
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                client.patch(
+                    f"{url}/rest/v1/doctors",
+                    params={"email": f"eq.{clean_email}"},
+                    headers=_sb_headers(key),
+                    json=patch,
+                )
+            return
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    if device_id is not None:
+        conn.execute(
+            "UPDATE doctors SET last_login_at = ?, device_id = ?, device_label = ? WHERE email = ?",
+            (now_iso, device_id, device_label or "", clean_email),
+        )
+    else:
+        conn.execute("UPDATE doctors SET last_login_at = ? WHERE email = ?", (now_iso, clean_email))
+    conn.commit()
+    conn.close()
+
+
+def db_list_all_doctors() -> List[Dict[str, Any]]:
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"select": "*", "order": "created_at.desc", "limit": "500"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200:
+                    return [_public_doctor_dict(row) for row in r.json()]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute("SELECT * FROM doctors ORDER BY id DESC LIMIT 500").fetchall()
+    conn.close()
+    return [_public_doctor_dict(dict(r)) for r in rows]
+
 
 
 def db_upsert_patient(identifier: str, context_notes: str = "", doctor_name: str = "") -> Dict[str, Any]:
@@ -367,3 +560,173 @@ def db_list_sessions() -> List[Dict[str, Any]]:
             }
         )
     return result
+
+
+def hash_password(password: str, salt: Optional[str] = None) -> str:
+    salt_val = salt or secrets.token_hex(12)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt_val.encode("utf-8"), 60_000)
+    return f"{salt_val}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        salt_val, _ = stored_hash.split("$", 1)
+        return secrets.compare_digest(hash_password(password, salt_val), stored_hash)
+    except Exception:
+        return False
+
+
+def _public_doctor_dict(row: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "id": row.get("id"),
+        "name": row.get("name") or "",
+        "email": row.get("email") or "",
+        "phone": row.get("phone") or "",
+        "specialty": row.get("specialty") or "",
+        "clinic": row.get("clinic") or "",
+        "country": row.get("country") or "",
+        "region": row.get("region") or "",
+        "role": row.get("role") or "",
+        "team_size": row.get("team_size") or "1",
+        "device_label": row.get("device_label") or "",
+        "created_at": row.get("created_at") or "",
+        "last_login_at": row.get("last_login_at") or "",
+    }
+
+
+def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:
+    clean_email = email.strip().lower()
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"email": f"eq.{clean_email}", "select": "*", "limit": "1"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200 and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM doctors WHERE email = ? LIMIT 1", (clean_email,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def db_register_doctor(data: Dict[str, Any]) -> Dict[str, Any]:
+    clean_email = data["email"].strip().lower()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    pw_hash = hash_password(data["password"])
+
+    payload = {
+        "name": data["name"].strip(),
+        "email": clean_email,
+        "phone": data["phone"].strip(),
+        "specialty": data["specialty"].strip(),
+        "clinic": (data.get("clinic") or "").strip(),
+        "country": (data.get("country") or "").strip(),
+        "region": (data.get("region") or "").strip(),
+        "role": (data.get("role") or "").strip(),
+        "team_size": (data.get("team_size") or "1").strip(),
+        "password_hash": pw_hash,
+        "device_id": data["device_id"].strip(),
+        "device_label": (data.get("device_label") or "Mobile / Web").strip()[:120],
+        "created_at": now_iso,
+        "last_login_at": now_iso,
+    }
+
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.post(
+                    f"{url}/rest/v1/doctors",
+                    headers=_sb_headers(key),
+                    json=payload,
+                )
+                if r.status_code in (200, 201) and r.json():
+                    return _public_doctor_dict(r.json()[0])
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute(
+        """
+        INSERT INTO doctors (name, email, phone, specialty, clinic, country, region, role, team_size, password_hash, device_id, device_label, created_at, last_login_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            payload["name"], payload["email"], payload["phone"], payload["specialty"],
+            payload["clinic"], payload["country"], payload["region"], payload["role"],
+            payload["team_size"], payload["password_hash"], payload["device_id"],
+            payload["device_label"], now_iso, now_iso,
+        ),
+    )
+    doc_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    payload["id"] = doc_id
+    return _public_doctor_dict(payload)
+
+
+def db_update_doctor_login(email: str, device_id: Optional[str] = None, device_label: Optional[str] = None):
+    clean_email = email.strip().lower()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    patch = {"last_login_at": now_iso}
+    if device_id is not None:
+        patch["device_id"] = device_id
+    if device_label is not None:
+        patch["device_label"] = device_label[:120]
+
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                client.patch(
+                    f"{url}/rest/v1/doctors",
+                    params={"email": f"eq.{clean_email}"},
+                    headers=_sb_headers(key),
+                    json=patch,
+                )
+            return
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    if device_id is not None:
+        conn.execute(
+            "UPDATE doctors SET last_login_at = ?, device_id = ?, device_label = ? WHERE email = ?",
+            (now_iso, device_id, device_label or "", clean_email),
+        )
+    else:
+        conn.execute("UPDATE doctors SET last_login_at = ? WHERE email = ?", (now_iso, clean_email))
+    conn.commit()
+    conn.close()
+
+
+def db_list_all_doctors() -> List[Dict[str, Any]]:
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"select": "*", "order": "created_at.desc", "limit": "500"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200:
+                    return [_public_doctor_dict(row) for row in r.json()]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute("SELECT * FROM doctors ORDER BY id DESC LIMIT 500").fetchall()
+    conn.close()
+    return [_public_doctor_dict(dict(r)) for r in rows]
+
