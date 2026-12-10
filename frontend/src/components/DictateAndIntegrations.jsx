@@ -71,20 +71,7 @@ export function DictateView({ doctor, lang }) {
       startTsRef.current = Date.now()
       setRecording(true)
     } catch {
-      // Demo fallback dictation if no mic connected
-      setDictations((prev) => [
-        {
-          id: Date.now(),
-          time: new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-          text: isAr
-            ? 'حضر المريض للمتابعة الدورية بعد أسبوعين من بدء العلاج، مع تحسن ملحوظ في الأعراض وانتظام قراءات ضغط الدم عند 125/80 مم زئبق؛ يُستمر على نفس الخطة الدوائية.'
-            : 'Patient returned for 2-week follow-up with marked symptomatic improvement and home BP readings averaging 125/80 mmHg; continue current regimen.',
-        },
-        ...prev,
-      ])
+      setRecording(false)
     }
   }
 

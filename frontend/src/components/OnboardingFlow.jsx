@@ -103,7 +103,7 @@ export default function OnboardingFlow({ lang, onToggleLang, onComplete, onPrevi
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-[#0369A1] border border-sky-200 text-xs font-bold transition cursor-pointer shadow-xs"
           >
             <Zap className="w-3.5 h-3.5" />
-            <span>{isAr ? 'دخول سريع للعرض' : 'Quick Demo Enter'}</span>
+            <span>{isAr ? 'تخطي الإعداد' : 'Skip setup'}</span>
           </button>
 
           <button

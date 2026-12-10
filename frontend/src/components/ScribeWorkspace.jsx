@@ -20,8 +20,6 @@ import {
   Pill,
   Trash2,
   Send,
-  HeartPulse,
-  Brain,
   Zap,
   Calendar,
   Globe2,
@@ -317,8 +315,8 @@ export default function ScribeWorkspace({
     } catch {
       setError(
         isAr
-          ? 'تعذر الوصول للميكروفون. يمكنك رفع ملف صوتي أو تشغيل المحاكاة الفورية أدناه.'
-          : 'Microphone unavailable. You can upload an audio file or run an instant simulation below.'
+          ? 'تعذر الوصول للميكروفون. يرجى السماح بصلاحية الميكروفون أو رفع ملف صوتي.'
+          : 'Microphone unavailable. Please allow microphone access or upload an audio file.'
       )
     }
   }
@@ -341,7 +339,7 @@ export default function ScribeWorkspace({
     }
   }
 
-  const submitAudio = async ({ isDemo = false, demoScenario = 'cardiology', audioPayload = null }) => {
+  const submitAudio = async ({ audioPayload }) => {
     setStatus('processing')
     setError('')
 
@@ -350,8 +348,6 @@ export default function ScribeWorkspace({
     formData.append('specialty', doctor.specialty)
     formData.append('dialect', dialect)
     formData.append('context_notes', contextNotes)
-    formData.append('demo_mode', String(isDemo))
-    formData.append('demo_scenario', demoScenario)
     if (audioPayload?.blob) {
       formData.append('audio', audioPayload.blob, audioPayload.filename)
     }
@@ -414,7 +410,7 @@ export default function ScribeWorkspace({
       setStatus('idle')
       return
     }
-    await submitAudio({ isDemo: false, audioPayload: payload })
+    await submitAudio({ audioPayload: payload })
   }
 
   const handleFileUpload = async (e) => {
@@ -426,7 +422,7 @@ export default function ScribeWorkspace({
     try {
       const payload = await compressLargeAudioFileIfNeeded(file)
       lastAudioRef.current = payload
-      await submitAudio({ isDemo: false, audioPayload: payload })
+      await submitAudio({ audioPayload: payload })
     } catch (err) {
       setError(err.message)
       setStatus('idle')
@@ -733,8 +729,8 @@ export default function ScribeWorkspace({
               {!hasOutput && (
                 <div className="px-4 py-2.5 bg-amber-50 text-amber-800 text-xs font-semibold text-center">
                   {isAr
-                    ? 'سجّل الجلسة أولاً أو شغّل المحاكاة الفورية لتوليد المستندات الإضافية.'
-                    : 'Record or run a simulation first to generate documents.'}
+                    ? 'سجّل الجلسة الصوتية أولاً لتوليد المستندات الطبية الإضافية.'
+                    : 'Record the consultation first to generate clinical documents.'}
                 </div>
               )}
             </div>
@@ -1045,7 +1041,7 @@ export default function ScribeWorkspace({
               {lastAudioRef.current && (
                 <button
                   type="button"
-                  onClick={() => submitAudio({ isDemo: false, audioPayload: lastAudioRef.current })}
+                  onClick={() => submitAudio({ audioPayload: lastAudioRef.current })}
                   className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold cursor-pointer"
                 >
                   {isAr ? 'إعادة المحاولة' : 'Retry'}
@@ -1164,35 +1160,9 @@ export default function ScribeWorkspace({
                   </h3>
                   <p className="text-xs text-slate-500 mt-1.5">
                     {isAr
-                      ? 'اضغط لبدء التسجيل الصوتي أو ارفع ملفاً جاهزاً، وسيقوم النظام بتفريغ الحوار وبناء تقرير SOAP والروشتة تلقائياً.'
+                      ? 'اضغط لبدء التسجيل الصوتي أو ارفع ملفاً صوتياً، وسيقوم النظام بتفريغ الحوار وبناء تقرير SOAP والروشتة تلقائياً.'
                       : 'Start recording or upload audio to generate verbatim transcript, SOAP note, and Rx.'}
                   </p>
-
-                  {/* Instant Demo Scenarios for Investor Pitch */}
-                  <div className="mt-8 pt-6 border-t border-slate-100">
-                    <p className="text-xs font-bold text-slate-400 mb-3 flex items-center justify-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#0284C7]" />
-                      <span>{t.demoTitle}</span>
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => submitAudio({ isDemo: true, demoScenario: 'cardiology' })}
-                        className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sky-50/80 hover:bg-sky-100 text-[#0369A1] border border-sky-200/80 text-xs font-extrabold transition cursor-pointer"
-                      >
-                        <HeartPulse className="w-4 h-4 text-rose-500 shrink-0" />
-                        <span>{t.demoCardio}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => submitAudio({ isDemo: true, demoScenario: 'migraine' })}
-                        className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-extrabold transition cursor-pointer"
-                      >
-                        <Brain className="w-4 h-4 text-indigo-500 shrink-0" />
-                        <span>{t.demoNeuro}</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <div

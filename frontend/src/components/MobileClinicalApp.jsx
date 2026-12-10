@@ -21,8 +21,6 @@ import {
   Save,
   Loader2,
   Sparkles,
-  HeartPulse,
-  Brain,
   Pill,
   Trash2,
   X,
@@ -224,8 +222,8 @@ export default function MobileClinicalApp({
     } catch {
       setError(
         isAr
-          ? 'تعذر فتح الميكروفون. يمكنك رفع ملف صوتي من القائمة العلوية أو تشغيل المحاكاة الفورية.'
-          : 'Microphone unavailable. Upload an audio file from the top menu or run a quick simulation.'
+          ? 'تعذر فتح الميكروفون. يرجى السماح بصلاحية الميكروفون أو رفع ملف صوتي من القائمة العلوية.'
+          : 'Microphone unavailable. Allow microphone permission or upload an audio file from the top menu.'
       )
     }
   }
@@ -250,7 +248,7 @@ export default function MobileClinicalApp({
     }
   }
 
-  const submitForAnalysis = async ({ isDemo = false, demoScenario = 'cardiology', audioPayload = null }) => {
+  const submitForAnalysis = async ({ audioPayload }) => {
     setRecState('processing')
     setError('')
 
@@ -259,8 +257,6 @@ export default function MobileClinicalApp({
     formData.append('specialty', doctor.specialty)
     formData.append('dialect', dialect)
     formData.append('context_notes', contextNotes)
-    formData.append('demo_mode', String(isDemo))
-    formData.append('demo_scenario', demoScenario)
     if (audioPayload?.blob) {
       formData.append('audio', audioPayload.blob, audioPayload.filename)
     }
@@ -346,7 +342,7 @@ export default function MobileClinicalApp({
       setRecState('idle')
       return
     }
-    await submitForAnalysis({ isDemo: false, audioPayload: payload })
+    await submitForAnalysis({ audioPayload: payload })
   }
 
   const handleFileUpload = async (e) => {
@@ -356,7 +352,7 @@ export default function MobileClinicalApp({
     if (!file) return
     const payload = { blob: file, filename: file.name || 'audio.mp3' }
     lastAudioRef.current = payload
-    await submitForAnalysis({ isDemo: false, audioPayload: payload })
+    await submitForAnalysis({ audioPayload: payload })
   }
 
   const generateExtraTemplateDoc = async (tpl) => {
@@ -568,26 +564,6 @@ export default function MobileClinicalApp({
                   <p className="mt-6 text-base font-extrabold text-slate-900">
                     {isAr ? 'اضغط للبدء' : 'Tap to start'}
                   </p>
-
-                  {/* Quick Demo Pills for Instant Investor Pitch on Mobile */}
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => submitForAnalysis({ isDemo: true, demoScenario: 'cardiology' })}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-sky-200 text-[#0369A1] text-[11px] font-bold shadow-2xs cursor-pointer"
-                    >
-                      <HeartPulse className="w-3.5 h-3.5 text-rose-500" />
-                      <span>{isAr ? 'محاكاة حالة قلب' : 'Cardio Demo'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => submitForAnalysis({ isDemo: true, demoScenario: 'migraine' })}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-bold shadow-2xs cursor-pointer"
-                    >
-                      <Brain className="w-3.5 h-3.5 text-indigo-500" />
-                      <span>{isAr ? 'محاكاة أعصاب' : 'Neuro Demo'}</span>
-                    </button>
-                  </div>
                 </>
               )}
 
