@@ -21,12 +21,13 @@ import { DictateView, SettingsIntegrationsModal } from './components/DictateAndI
 import { MobileWalkthrough, MobileSettingsScreen } from './components/MobileOnboardingAndSettings'
 import MobileClinicalApp from './components/MobileClinicalApp'
 import AdminDashboard from './components/AdminDashboard'
-import { DEFAULT_TEMPLATES, UI_TEXT } from './data/clinicalCatalog'
+import { DEFAULT_TEMPLATES, SPECIALTIES, UI_TEXT } from './data/clinicalCatalog'
 import {
   getDeviceIdentity,
   loadSavedDoctorSession,
   saveDoctorSession,
   clearDoctorSession,
+  extractGoogleOAuthTokenFromHash,
 } from './utils/deviceAuth'
 
 export default function App() {
@@ -36,6 +37,47 @@ export default function App() {
   )
   // Restore saved doctor session immediately so onboarding NEVER repeats after first registration!
   const [doctor, setDoctor] = useState(() => loadSavedDoctorSession())
+  const [pendingGoogleAuth, setPendingGoogleAuth] = useState(null) // { accessToken, email, name }
+  const [gPhone, setGPhone] = useState('')
+  const [gSpecialty, setGSpecialty] = useState(SPECIALTIES[0].ar)
+  const [gClinic, setGClinic] = useState('')
+  const [gError, setGError] = useState('')
+  const [gSubmitting, setGSubmitting] = useState(false)
+
+  useEffect(() => {
+    const token = extractGoogleOAuthTokenFromHash()
+    if (!token) return
+    const { deviceId, deviceType, deviceLabel } = getDeviceIdentity()
+    fetch('/api/auth/google-sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        access_token: token,
+        device_id: deviceId,
+        device_type: deviceType,
+        device_label: deviceLabel,
+      }),
+    })
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(d.detail || 'تعذر الدخول بحساب Google')
+        return d
+      })
+      .then((d) => {
+        if (d.status === 'authenticated' && d.doctor) {
+          setDoctor(d.doctor)
+        } else if (d.status === 'needs_profile' && d.google_profile) {
+          setPendingGoogleAuth({
+            accessToken: token,
+            email: d.google_profile.email,
+            name: d.google_profile.name,
+          })
+        }
+      })
+      .catch((err) => {
+        setGError(err.message)
+      })
+  }, [])
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
@@ -196,6 +238,114 @@ export default function App() {
   }
 
   const useMobileExperience = isMobileViewport || mobilePreviewOnDesktop
+
+  if (pendingGoogleAuth) {
+    const isAr = lang === 'ar'
+    const submitGoogleProfile = async () => {
+      if (!gPhone.trim() || !gClinic.trim()) {
+        setGError(isAr ? 'يرجى إدخال رقم الهاتف واسم العيادة لإتمام التسجيل.' : 'Please enter phone and clinic name.')
+        return
+      }
+      setGSubmitting(true)
+      setGError('')
+      const { deviceId, deviceType, deviceLabel } = getDeviceIdentity()
+      try {
+        const res = await fetch('/api/auth/google-sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token: pendingGoogleAuth.accessToken,
+            device_id: deviceId,
+            device_type: deviceType,
+            device_label: deviceLabel,
+            name: pendingGoogleAuth.name,
+            phone: gPhone.trim(),
+            specialty: gSpecialty,
+            clinic: gClinic.trim(),
+          }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.detail || 'تعذر حفظ الحساب')
+        setPendingGoogleAuth(null)
+        setDoctor(data.doctor)
+      } catch (err) {
+        setGError(err.message)
+      } finally {
+        setGSubmitting(false)
+      }
+    }
+
+    return (
+      <div className="min-h-screen bg-[#FCF9F6] flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl shadow-xl border border-[#DFC9BF] max-w-md w-full p-7 space-y-4">
+          <h2 className="text-xl font-extrabold text-slate-900">
+            {isAr ? `أهلاً بك، ${pendingGoogleAuth.name}` : `Welcome, ${pendingGoogleAuth.name}`}
+          </h2>
+          <p className="text-xs text-slate-500">
+            {isAr
+              ? `تم توثيق بريدك (${pendingGoogleAuth.email}). أكمل هذه البيانات مرة واحدة فقط لإتمام التسجيل:`
+              : `Email verified (${pendingGoogleAuth.email}). Complete once to finish setup:`}
+          </p>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {isAr ? 'رقم الهاتف / واتساب *' : 'Phone / WhatsApp *'}
+            </label>
+            <input
+              type="tel"
+              dir="ltr"
+              value={gPhone}
+              onChange={(e) => setGPhone(e.target.value)}
+              placeholder="+2010..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono outline-none focus:border-[#6E2B35]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {isAr ? 'التخصص الطبي *' : 'Specialty *'}
+            </label>
+            <select
+              value={gSpecialty}
+              onChange={(e) => setGSpecialty(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold outline-none"
+            >
+              {SPECIALTIES.map((s, i) => (
+                <option key={i} value={s[lang]}>
+                  {s[lang]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              {isAr ? 'اسم العيادة أو المستشفى *' : 'Clinic / Hospital *'}
+            </label>
+            <input
+              type="text"
+              value={gClinic}
+              onChange={(e) => setGClinic(e.target.value)}
+              placeholder={isAr ? 'مثال: عيادة الرعاية الذكية' : 'Smart Care Clinic'}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-[#6E2B35]"
+            />
+          </div>
+          {gError && <p className="text-xs font-bold text-rose-600">{gError}</p>}
+          <button
+            type="button"
+            disabled={gSubmitting}
+            onClick={submitGoogleProfile}
+            className="w-full py-3.5 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white font-extrabold text-sm cursor-pointer disabled:opacity-60"
+          >
+            {gSubmitting
+              ? isAr
+                ? 'جاري إتمام التسجيل...'
+                : 'Completing...'
+              : isAr
+              ? 'إتمام التسجيل والدخول'
+              : 'Complete Registration'}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   // 1. ONBOARDING PHASE (Mobile 4-Slide Walkthrough on phones, Split-Screen Live Badge on desktop)
   if (!doctor) {

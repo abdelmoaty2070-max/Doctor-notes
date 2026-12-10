@@ -74,6 +74,19 @@ class AdminUnlockDeviceRequest(BaseModel):
     email: str
 
 
+class GoogleSyncRequest(BaseModel):
+    access_token: str
+    device_id: str
+    device_type: Optional[str] = "mobile"
+    device_label: Optional[str] = ""
+    name: Optional[str] = ""
+    phone: Optional[str] = ""
+    specialty: Optional[str] = ""
+    clinic: Optional[str] = ""
+    country: Optional[str] = "مصر"
+    region: Optional[str] = ""
+
+
 class SoapNote(BaseModel):
     has_audible_speech: bool = Field(
         default=True,
@@ -419,6 +432,103 @@ def verify_device(req: VerifyDeviceRequest):
         "doctor": _public_doctor_dict(existing),
         "synced_slots": {"mobile": bool(slots["mobile"]), "desktop": bool(slots["desktop"])},
     }
+
+
+@app.post("/api/auth/google-sync")
+def google_sync(req: GoogleSyncRequest):
+    """Verify Supabase Google OAuth access_token, enforce 1-mobile + 1-desktop sync, and sync doctor profile."""
+    from backend.db import get_supabase_config
+    import httpx as _httpx
+
+    sb_url, sb_key = get_supabase_config()
+    if not sb_url or not sb_key:
+        raise HTTPException(status_code=503, detail="خدمة المصادقة غير متاحة حالياً")
+
+    try:
+        r = _httpx.get(
+            f"{sb_url}/auth/v1/user",
+            headers={"apikey": sb_key, "Authorization": f"Bearer {req.access_token}"},
+            timeout=10.0,
+        )
+        if r.status_code != 200:
+            raise HTTPException(status_code=401, detail="انتهت جلسة Google، يرجى المحاولة مرة أخرى.")
+        g_user = r.json()
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=502, detail="تعذر التحقق من حساب Google حالياً.")
+
+    g_email = (g_user.get("email") or "").strip().lower()
+    if not g_email:
+        raise HTTPException(status_code=400, detail="لم يتم استلام البريد الإلكتروني من حساب Google.")
+
+    meta = g_user.get("user_metadata") or {}
+    g_name = (req.name or meta.get("full_name") or meta.get("name") or g_email.split("@")[0]).strip()
+    dtype = "desktop" if (req.device_type or "").lower() == "desktop" else "mobile"
+    incoming_device = req.device_id.strip()
+
+    existing = db_find_doctor_by_email(g_email)
+    if existing:
+        slots = parse_device_slots(existing.get("device_id"))
+        bound_for_slot = slots.get(dtype, "")
+        if bound_for_slot and bound_for_slot != incoming_device:
+            slot_ar = "جهاز كمبيوتر / لابتوب آخر" if dtype == "desktop" else "هاتف محمول آخر"
+            raise HTTPException(
+                status_code=403,
+                detail=f"هذا الحساب مرتبط بالفعل بـ {slot_ar}. يُسمح بموبايل واحد + لابتوب واحد فقط لنفس الطبيب.",
+            )
+        if not bound_for_slot:
+            slots[dtype] = incoming_device
+            existing_lbl = (existing.get("device_label") or "").strip()
+            new_lbl = (req.device_label or dtype).strip()
+            combined_lbl = new_lbl if not existing_lbl or new_lbl in existing_lbl else f"{existing_lbl} + {new_lbl}"
+            db_update_doctor_login(g_email, device_id=dump_device_slots(slots), device_label=combined_lbl)
+        else:
+            db_update_doctor_login(g_email)
+        return {"status": "authenticated", "doctor": _public_doctor_dict(existing)}
+
+    # New Google user: if phone & specialty not provided yet, ask frontend to collect them once
+    if not (req.phone or "").strip() or not (req.specialty or "").strip():
+        existing_device = db_find_doctor_by_device_id(incoming_device)
+        if existing_device:
+            raise HTTPException(
+                status_code=409,
+                detail="هذا الجهاز مسجل عليه حساب مسبقاً. يُسمح بحساب واحد فقط لكل جهاز؛ يرجى الدخول بحسابك المسجل.",
+            )
+        return {
+            "status": "needs_profile",
+            "google_profile": {"email": g_email, "name": g_name},
+        }
+
+    # Complete registration for new Google user
+    existing_phone = db_find_doctor_by_phone(req.phone)
+    if existing_phone:
+        raise HTTPException(status_code=409, detail="رقم الهاتف هذا مسجل مسبقاً لحساب آخر.")
+    existing_device = db_find_doctor_by_device_id(incoming_device)
+    if existing_device:
+        raise HTTPException(
+            status_code=409,
+            detail="هذا الجهاز مسجل عليه حساب مسبقاً. يُسمح بحساب واحد فقط لكل جهاز.",
+        )
+
+    doctor = db_register_doctor(
+        {
+            "name": g_name,
+            "email": g_email,
+            "phone": req.phone.strip(),
+            "password": f"google_oauth_{incoming_device}",
+            "specialty": req.specialty.strip(),
+            "clinic": (req.clinic or "عيادة خاصة").strip(),
+            "country": (req.country or "مصر").strip(),
+            "region": (req.region or "").strip(),
+            "role": "طبيب",
+            "team_size": "1",
+            "device_id": incoming_device,
+            "device_type": dtype,
+            "device_label": req.device_label or "",
+        }
+    )
+    return {"status": "authenticated", "doctor": doctor}
 
 
 @app.get("/api/admin/subscribers")
