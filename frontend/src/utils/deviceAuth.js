@@ -1,13 +1,13 @@
 /**
- * Generates and persists a stable device fingerprint + human-readable device model label
- * (e.g. "Android Mobile (SM-A556E) • Chrome", "iPhone • Safari", "Windows PC • Chrome")
- * to enforce single-device binding per doctor account.
+ * Generates a deterministic hardware + WebGL GPU fingerprint for the physical device.
+ * Unlike random localStorage UUIDs, this produces the EXACT same deviceId across
+ * cache clears, incognito windows, and PWA vs browser sessions on the same phone/laptop.
  */
-const DEVICE_ID_KEY = 'cs_device_uid_v1'
 const DOCTOR_SESSION_KEY = 'cs_doctor_session_v1'
+const SUPABASE_AUTH_URL = '/api/auth/google/start'
 
 export function startGoogleOAuthLogin() {
-  window.location.href = '/api/auth/google/start'
+  window.location.href = SUPABASE_AUTH_URL
 }
 
 export function extractGoogleOAuthTokenFromHash() {
@@ -25,23 +25,54 @@ export function extractGoogleOAuthTokenFromHash() {
   }
 }
 
-export function getDeviceIdentity() {
-  let deviceId = ''
+function getGpuRenderer() {
   try {
-    deviceId = localStorage.getItem(DEVICE_ID_KEY) || ''
-    if (!deviceId) {
-      const rand =
-        typeof crypto !== 'undefined' && crypto.randomUUID
-          ? crypto.randomUUID()
-          : `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
-      deviceId = `${rand}_${screen.width}x${screen.height}`
-      localStorage.setItem(DEVICE_ID_KEY, deviceId)
-    }
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
+    if (!gl) return 'no-gl'
+    const ext = gl.getExtension('WEBGL_debug_renderer_info')
+    if (!ext) return 'gl-basic'
+    return `${gl.getParameter(ext.UNMASKED_VENDOR_WEBGL)}|${gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)}`
   } catch {
-    deviceId = `fallback_${navigator.userAgent.length}_${screen.width}x${screen.height}`
+    return 'gl-err'
   }
+}
 
+function fnv1aHash(str) {
+  let h1 = 0x811c9dc5
+  let h2 = 0x01000193
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i)
+    h1 ^= ch
+    h1 = Math.imul(h1, 0x01000193)
+    h2 ^= ch
+    h2 = Math.imul(h2, 0x811c9dc5)
+  }
+  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`
+}
+
+export function getDeviceIdentity() {
   const ua = navigator.userAgent || ''
+  const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+  const deviceType = isMobileUa ? 'mobile' : 'desktop'
+
+  // Deterministic hardware signature (identical in normal mode, incognito, and after cache clear)
+  const hwSignals = [
+    navigator.platform || '',
+    screen.width,
+    screen.height,
+    screen.colorDepth || 24,
+    Math.round((window.devicePixelRatio || 1) * 100),
+    navigator.hardwareConcurrency || 0,
+    navigator.deviceMemory || 0,
+    navigator.maxTouchPoints || 0,
+    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    getGpuRenderer(),
+    deviceType,
+  ].join('|')
+
+  const deviceId = `hw_${deviceType}_${fnv1aHash(hwSignals)}_${screen.width}x${screen.height}`
+
   let osLabel = 'Desktop'
   if (/Android/i.test(ua)) {
     const m = ua.match(/Android[^;]*;\s*([^)]+)\)/i)
@@ -61,9 +92,6 @@ export function getDeviceIdentity() {
   else if (/Chrome/i.test(ua)) browser = 'Chrome'
   else if (/Safari/i.test(ua)) browser = 'Safari'
   else if (/Firefox/i.test(ua)) browser = 'Firefox'
-
-  const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
-  const deviceType = isMobileUa ? 'mobile' : 'desktop'
 
   return {
     deviceId,
