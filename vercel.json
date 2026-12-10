@@ -18,19 +18,6 @@
   ],
   "routes": [
     {
-      "src": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "doctor-notes-sigma.vercel.app"
-        }
-      ],
-      "headers": {
-        "Location": "https://clinicalsteps.com/$1"
-      },
-      "status": 301
-    },
-    {
       "src": "/api/(.*)",
       "dest": "/api/index.py"
     },
