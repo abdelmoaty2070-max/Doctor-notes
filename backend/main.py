@@ -15,6 +15,8 @@ from backend.db import (
     db_save_session,
     db_list_sessions,
     db_find_doctor_by_email,
+    db_find_doctor_by_device_id,
+    db_find_doctor_by_phone,
     db_register_doctor,
     db_update_doctor_login,
     db_list_all_doctors,
@@ -342,6 +344,18 @@ def register(req: RegisterRequest):
         raise HTTPException(
             status_code=409,
             detail="هذا البريد الإلكتروني مسجل مسبقاً. يرجى استخدام تبويب (تسجيل الدخول).",
+        )
+    existing_phone = db_find_doctor_by_phone(req.phone)
+    if existing_phone:
+        raise HTTPException(
+            status_code=409,
+            detail="رقم الهاتف هذا مسجل مسبقاً لحساب آخر. يرجى تسجيل الدخول بحسابك.",
+        )
+    existing_device = db_find_doctor_by_device_id(req.device_id)
+    if existing_device:
+        raise HTTPException(
+            status_code=409,
+            detail="هذا الجهاز مسجل عليه حساب مسبقاً. يُسمح بحساب واحد فقط لكل جهاز؛ يرجى تسجيل الدخول بحسابك المسجل.",
         )
     doctor = db_register_doctor(req.model_dump())
     return {"token": f"dn-auth-{doctor['id']}", "doctor": doctor}

@@ -244,6 +244,56 @@ def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:
     return dict(row) if row else None
 
 
+def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
+    clean_dev = device_id.strip()
+    if not clean_dev or clean_dev == "UNLOCKED":
+        return None
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"device_id": f"eq.{clean_dev}", "select": "*", "limit": "1"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200 and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM doctors WHERE device_id = ? LIMIT 1", (clean_dev,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def db_find_doctor_by_phone(phone: str) -> Optional[Dict[str, Any]]:
+    clean_phone = phone.strip()
+    if not clean_phone:
+        return None
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"phone": f"eq.{clean_phone}", "select": "*", "limit": "1"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200 and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM doctors WHERE phone = ? LIMIT 1", (clean_phone,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
 def db_register_doctor(data: Dict[str, Any]) -> Dict[str, Any]:
     clean_email = data["email"].strip().lower()
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -613,6 +663,56 @@ def db_find_doctor_by_email(email: str) -> Optional[Dict[str, Any]]:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     row = conn.execute("SELECT * FROM doctors WHERE email = ? LIMIT 1", (clean_email,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def db_find_doctor_by_device_id(device_id: str) -> Optional[Dict[str, Any]]:
+    clean_dev = device_id.strip()
+    if not clean_dev or clean_dev == "UNLOCKED":
+        return None
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"device_id": f"eq.{clean_dev}", "select": "*", "limit": "1"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200 and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM doctors WHERE device_id = ? LIMIT 1", (clean_dev,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def db_find_doctor_by_phone(phone: str) -> Optional[Dict[str, Any]]:
+    clean_phone = phone.strip()
+    if not clean_phone:
+        return None
+    url, key = get_supabase_config()
+    if url and key:
+        try:
+            with httpx.Client(timeout=8.0) as client:
+                r = client.get(
+                    f"{url}/rest/v1/doctors",
+                    params={"phone": f"eq.{clean_phone}", "select": "*", "limit": "1"},
+                    headers=_sb_headers(key),
+                )
+                if r.status_code == 200 and r.json():
+                    return r.json()[0]
+        except Exception:
+            pass
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM doctors WHERE phone = ? LIMIT 1", (clean_phone,)).fetchone()
     conn.close()
     return dict(row) if row else None
 
