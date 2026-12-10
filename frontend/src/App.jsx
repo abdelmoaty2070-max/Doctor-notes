@@ -38,6 +38,7 @@ export default function App() {
   // Restore saved doctor session immediately so onboarding NEVER repeats after first registration!
   const [doctor, setDoctor] = useState(() => loadSavedDoctorSession())
   const [pendingGoogleAuth, setPendingGoogleAuth] = useState(null) // { accessToken, email, name }
+  const [googleVerifying, setGoogleVerifying] = useState(false)
   const [gPhone, setGPhone] = useState('')
   const [gSpecialty, setGSpecialty] = useState(SPECIALTIES[0].ar)
   const [gClinic, setGClinic] = useState('')
@@ -47,6 +48,8 @@ export default function App() {
   useEffect(() => {
     const token = extractGoogleOAuthTokenFromHash()
     if (!token) return
+    setGoogleVerifying(true)
+    setGError('')
     const { deviceId, deviceType, deviceLabel } = getDeviceIdentity()
     fetch('/api/auth/google-sync', {
       method: 'POST',
@@ -60,11 +63,12 @@ export default function App() {
     })
       .then(async (r) => {
         const d = await r.json().catch(() => ({}))
-        if (!r.ok) throw new Error(d.detail || 'تعذر الدخول بحساب Google')
+        if (!r.ok) throw new Error(d.detail || `تعذر الدخول بحساب Google (${r.status})`)
         return d
       })
       .then((d) => {
         if (d.status === 'authenticated' && d.doctor) {
+          saveDoctorSession(d.doctor)
           setDoctor(d.doctor)
         } else if (d.status === 'needs_profile' && d.google_profile) {
           setPendingGoogleAuth({
@@ -76,6 +80,9 @@ export default function App() {
       })
       .catch((err) => {
         setGError(err.message)
+      })
+      .finally(() => {
+        setGoogleVerifying(false)
       })
   }, [])
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
@@ -239,6 +246,17 @@ export default function App() {
 
   const useMobileExperience = isMobileViewport || mobilePreviewOnDesktop
 
+  if (googleVerifying) {
+    return (
+      <div className="min-h-screen bg-[#FCF9F6] flex flex-col items-center justify-center p-6 text-center gap-3">
+        <div className="w-12 h-12 rounded-full border-4 border-[#F1E5DF] border-t-[#6E2B35] animate-spin" />
+        <p className="text-sm font-extrabold text-slate-800">
+          {lang === 'ar' ? 'جاري تأكيد حساب Google والدخول...' : 'Verifying Google account...'}
+        </p>
+      </div>
+    )
+  }
+
   if (pendingGoogleAuth) {
     const isAr = lang === 'ar'
     const submitGoogleProfile = async () => {
@@ -349,9 +367,23 @@ export default function App() {
 
   // 1. ONBOARDING PHASE (Mobile 4-Slide Walkthrough on phones, Split-Screen Live Badge on desktop)
   if (!doctor) {
+    const oauthErrorBanner = gError ? (
+      <div className="fixed top-4 inset-x-4 z-50 max-w-md mx-auto bg-rose-50 border-2 border-rose-300 text-rose-800 px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center justify-between gap-2">
+        <span>{gError}</span>
+        <button
+          type="button"
+          onClick={() => setGError('')}
+          className="px-2 py-0.5 rounded-lg bg-rose-200/70 text-rose-900 cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    ) : null
+
     if (useMobileExperience) {
       return (
         <div className={mobilePreviewOnDesktop ? 'min-h-screen bg-slate-900 py-6 flex flex-col items-center justify-center' : ''}>
+          {oauthErrorBanner}
           {mobilePreviewOnDesktop && (
             <button
               type="button"
@@ -374,12 +406,15 @@ export default function App() {
     }
 
     return (
-      <OnboardingFlow
-        lang={lang}
-        onToggleLang={toggleLang}
-        onComplete={(docProfile) => setDoctor(docProfile)}
-        onPreviewMobile={() => setMobilePreviewOnDesktop(true)}
-      />
+      <>
+        {oauthErrorBanner}
+        <OnboardingFlow
+          lang={lang}
+          onToggleLang={toggleLang}
+          onComplete={(docProfile) => setDoctor(docProfile)}
+          onPreviewMobile={() => setMobilePreviewOnDesktop(true)}
+        />
+      </>
     )
   }
 
