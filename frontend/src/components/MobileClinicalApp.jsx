@@ -1045,9 +1045,11 @@ export default function MobileClinicalApp({
         <div className="flex-1 px-5 pt-5">
           {/* Top Utility Icons Pill matching Photo 6 */}
           <div className="flex items-center justify-between mb-5">
-            <div className="w-9 h-9 rounded-full bg-white border border-slate-200/90 text-[#6E2B35] font-extrabold text-xs flex items-center justify-center shadow-2xs">
-              DN
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Doctor Notes"
+              className="w-10 h-10 rounded-full object-cover shadow-2xs border border-[#DFC9BF]"
+            />
 
             <div className="inline-flex items-center gap-1 bg-white border border-slate-200/90 rounded-full px-2 py-1 shadow-2xs">
               <button

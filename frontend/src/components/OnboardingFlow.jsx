@@ -16,9 +16,11 @@ export default function OnboardingFlow({ lang, onToggleLang, onPreviewMobile }) 
       {/* Minimal Clean Top Header */}
       <div className="max-w-6xl w-full mx-auto px-6 pt-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-[#6E2B35] text-white flex items-center justify-center shadow-sm">
-            <Stethoscope className="w-5 h-5" />
-          </div>
+          <img
+            src="/logo.jpg"
+            alt="Doctor Notes"
+            className="w-10 h-10 rounded-full object-cover shadow-sm border border-[#DFC9BF]"
+          />
           <span className="font-extrabold text-slate-900 text-xl tracking-tight">
             Doctor Notes
           </span>
@@ -111,10 +113,12 @@ export default function OnboardingFlow({ lang, onToggleLang, onPreviewMobile }) 
             <div className="absolute -bottom-24 -left-16 w-80 h-80 rounded-full border-[26px] border-[#6E2B35]/10 pointer-events-none" />
 
             <div className="relative z-10 w-full max-w-[300px] bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-[#6E2B35]/15 border border-white px-7 pt-6 pb-9 text-center">
-              <div className="w-16 h-3 rounded-full bg-[#F1E5DF] mx-auto mb-7 border border-[#DFC9BF]/60" />
-              <div className="w-16 h-16 rounded-full bg-[#6E2B35] text-white font-extrabold text-2xl flex items-center justify-center mx-auto mb-4 shadow-md">
-                <Stethoscope className="w-8 h-8" />
-              </div>
+              <div className="w-16 h-3 rounded-full bg-[#F1E5DF] mx-auto mb-6 border border-[#DFC9BF]/60" />
+              <img
+                src="/logo.jpg"
+                alt="Doctor Notes"
+                className="w-28 h-28 rounded-full object-cover mx-auto mb-4 shadow-lg border-2 border-[#DFC9BF]"
+              />
               <h2 className="text-xl font-extrabold text-slate-900">Doctor Notes</h2>
               <p className="text-xs font-bold text-[#6E2B35] mt-1">
                 {isAr ? 'التوثيق الإكلينيكي الذكي' : 'Ambient Clinical Scribe'}

@@ -143,9 +143,11 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
 
       {/* Top Row: Brand Emblem + Language + Skip (X) */}
       <div className="relative z-10 flex items-center justify-between">
-        <div className="w-10 h-10 rounded-2xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center font-extrabold text-sm border border-[#DFC9BF]">
-          DN
-        </div>
+        <img
+          src="/logo.jpg"
+          alt="Doctor Notes"
+          className="w-11 h-11 rounded-full object-cover shadow-sm border border-[#DFC9BF]"
+        />
 
         <div className="flex items-center gap-2">
           <button
