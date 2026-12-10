@@ -77,7 +77,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
         <button
           type="button"
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold shadow-sm transition cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white text-xs font-bold shadow-sm transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{isAr ? 'إنشاء قالب مخصص' : 'Create template'}</span>
@@ -94,7 +94,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
               onClick={() => setFilter(tb.id)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                 filter === tb.id
-                  ? 'bg-sky-100 text-[#0369A1]'
+                  ? 'bg-[#EADCD5] text-[#4A1D24]'
                   : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -110,7 +110,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isAr ? 'بحث في القوالب...' : 'Search templates...'}
-            className="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0369A1] text-xs outline-none"
+            className="w-full ps-9 pe-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#4A1D24] text-xs outline-none"
           />
         </div>
       </div>
@@ -119,7 +119,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
       {showCreate && (
         <form
           onSubmit={handleCreateTemplate}
-          className="my-5 p-5 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-3"
+          className="my-5 p-5 rounded-2xl bg-[#F5ECE8]/70 border border-[#DFC9BF] space-y-3"
         >
           <h3 className="text-sm font-extrabold text-slate-900">
             {isAr ? 'تصميم قالب طبي جديد للعيادة' : 'Create Custom Clinical Template'}
@@ -131,7 +131,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder={isAr ? 'اسم القالب (مثال: تقرير متابعة قسطرة قلب)' : 'Template title'}
-              className="sm:col-span-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none focus:border-[#0369A1]"
+              className="sm:col-span-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold outline-none focus:border-[#4A1D24]"
             />
             <select
               value={newType}
@@ -152,7 +152,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
                 ? 'تعليمات القالب للمحرك الذكي (الأقسام المطلوبة، طريقة الصياغة...)'
                 : 'Instructions for AI formatting and sections...'
             }
-            className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none focus:border-[#0369A1]"
+            className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none focus:border-[#4A1D24]"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -164,7 +164,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-lg bg-[#0369A1] text-white text-xs font-bold cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-[#4A1D24] text-white text-xs font-bold cursor-pointer"
             >
               {isAr ? 'حفظ القالب' : 'Save Template'}
             </button>
@@ -184,10 +184,10 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
         {filtered.map((t) => (
           <div
             key={t.id}
-            className="grid grid-cols-12 items-center py-3.5 px-3 hover:bg-sky-50/40 rounded-xl transition group"
+            className="grid grid-cols-12 items-center py-3.5 px-3 hover:bg-[#F5ECE8]/50 rounded-xl transition group"
           >
             <div className="col-span-6 flex items-center gap-2.5 pe-2">
-              <FileText className="w-4 h-4 text-[#0369A1] shrink-0" />
+              <FileText className="w-4 h-4 text-[#4A1D24] shrink-0" />
               <span className="text-xs sm:text-sm font-bold text-slate-800">
                 {isAr ? t.titleAr : t.titleEn}
               </span>
@@ -199,7 +199,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
                     ? 'bg-indigo-50 text-indigo-700'
                     : t.type === 'Form'
                     ? 'bg-emerald-50 text-emerald-700'
-                    : 'bg-sky-100/80 text-[#0369A1]'
+                    : 'bg-[#EADCD5]/90 text-[#4A1D24]'
                 }`}
               >
                 {t.type}
@@ -226,7 +226,7 @@ export function TemplatesView({ templates, setTemplates, onUseTemplate, lang }) 
               <button
                 type="button"
                 onClick={() => onUseTemplate(t)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-[#0369A1] text-[#0369A1] hover:text-white text-[11px] font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F6EEEA] hover:bg-[#4A1D24] text-[#4A1D24] hover:text-white text-[11px] font-bold transition cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" />
                 <span>{isAr ? 'استخدام' : 'Use'}</span>
@@ -282,7 +282,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
         <button
           type="button"
           onClick={generateNextCode}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold shadow-sm transition cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white text-xs font-bold shadow-sm transition cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           <span>{isAr ? '+ كود مريض جديد' : '+ New patient ID'}</span>
@@ -290,7 +290,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
       </div>
 
       <div className="flex items-center justify-between gap-3 pb-5 border-b border-slate-100">
-        <span className="px-3 py-1.5 rounded-xl bg-sky-100 text-[#0369A1] text-xs font-bold">
+        <span className="px-3 py-1.5 rounded-xl bg-[#EADCD5] text-[#4A1D24] text-xs font-bold">
           {isAr ? `جميع الأكواد (${patients.length})` : `All identifiers (${patients.length})`}
         </span>
         <div className="relative w-60">
@@ -308,7 +308,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
       {showAdd && (
         <form
           onSubmit={handleCreate}
-          className="my-5 p-5 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-3"
+          className="my-5 p-5 rounded-2xl bg-[#F5ECE8]/70 border border-[#DFC9BF] space-y-3"
         >
           <h3 className="text-sm font-extrabold text-slate-900">
             {isAr ? 'إنشاء مُعرِّف مرجعي جديد' : 'Create Patient Identifier'}
@@ -340,7 +340,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-lg bg-[#0369A1] text-white text-xs font-bold cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-[#4A1D24] text-white text-xs font-bold cursor-pointer"
             >
               {isAr ? 'حفظ الكود' : 'Save ID'}
             </button>
@@ -367,7 +367,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
           {filtered.map((p, idx) => (
             <div
               key={p.id || idx}
-              className="p-4 rounded-2xl border border-slate-200/80 hover:border-sky-300 bg-slate-50/40 hover:bg-sky-50/30 transition flex items-center justify-between gap-3"
+              className="p-4 rounded-2xl border border-slate-200/80 hover:border-[#C29B8D] bg-slate-50/40 hover:bg-[#F5ECE8]/40 transition flex items-center justify-between gap-3"
             >
               <div>
                 <h4 className="font-mono font-extrabold text-slate-900 text-sm">{p.name}</h4>
@@ -377,7 +377,7 @@ export function PatientsView({ patients, onAddPatient, onStartSessionForPatient,
               <button
                 type="button"
                 onClick={() => onStartSessionForPatient(p)}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white text-xs font-bold shrink-0 cursor-pointer"
               >
                 <span>{isAr ? 'بدء كشف' : 'New Visit'}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -436,11 +436,11 @@ export function TasksView({ tasks, setTasks, lang }) {
               ? 'إضافة مهمة متابعة أو طلب فحص جديد...'
               : 'Add a follow-up clinical task or lab order...'
           }
-          className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#0369A1] text-xs font-medium outline-none"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#4A1D24] text-xs font-medium outline-none"
         />
         <button
           type="submit"
-          className="px-4 py-2.5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-[#4A1D24] hover:bg-[#38141A] text-white text-xs font-bold cursor-pointer"
         >
           {isAr ? 'إضافة مهمة' : 'Add Task'}
         </button>
@@ -454,18 +454,18 @@ export function TasksView({ tasks, setTasks, lang }) {
             className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition ${
               t.done
                 ? 'bg-slate-50 border-slate-100 text-slate-400 line-through'
-                : 'bg-white border-slate-200/80 hover:border-sky-300 text-slate-800'
+                : 'bg-white border-slate-200/80 hover:border-[#C29B8D] text-slate-800'
             }`}
           >
             <div className="flex items-center gap-3">
               {t.done ? (
                 <CheckSquare className="w-4 h-4 text-emerald-600 shrink-0" />
               ) : (
-                <Square className="w-4 h-4 text-[#0369A1] shrink-0" />
+                <Square className="w-4 h-4 text-[#4A1D24] shrink-0" />
               )}
               <span className="text-xs sm:text-sm font-semibold">{t.text}</span>
             </div>
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0369A1] shrink-0">
+            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F6EEEA] text-[#4A1D24] shrink-0">
               {t.patient}
             </span>
           </div>

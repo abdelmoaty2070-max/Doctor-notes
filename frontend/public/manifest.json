@@ -3,8 +3,8 @@
   "short_name": "Doctor Notes",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F4F8FB",
-  "theme_color": "#0369A1",
+  "background_color": "#FAF6F2",
+  "theme_color": "#4A1D24",
   "orientation": "portrait",
   "icons": [
     {

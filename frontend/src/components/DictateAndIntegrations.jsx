@@ -160,7 +160,7 @@ export function DictateView({ doctor, lang }) {
           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-xs text-white shadow-sm transition cursor-pointer ${
             recording
               ? 'bg-rose-600 hover:bg-rose-700 animate-pulse'
-              : 'bg-[#0369A1] hover:bg-[#075985]'
+              : 'bg-[#4A1D24] hover:bg-[#38141A]'
           }`}
         >
           {processing ? (
@@ -187,7 +187,7 @@ export function DictateView({ doctor, lang }) {
       </div>
 
       {/* Hero Banner matching Heidi Dictate Sky Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#38BDF8] text-white p-6 mb-6 flex flex-wrap items-center justify-between gap-6 shadow-md shadow-sky-900/10">
+      <div className="rounded-3xl bg-gradient-to-r from-[#4A1D24] via-[#6E2A35] to-[#8A3B47] text-white p-6 mb-6 flex flex-wrap items-center justify-between gap-6 shadow-md shadow-[#4A1D24]/10">
         <div className="max-w-md">
           <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 mb-2">
             EMR Direct Paste
@@ -197,7 +197,7 @@ export function DictateView({ doctor, lang }) {
               ? 'أملِ ملاحظاتك الطبية بسرعة 3 أضعاف الكتابة اليدوية'
               : "Write 3x faster, wherever you're working"}
           </h2>
-          <p className="text-xs text-sky-100 mt-1">
+          <p className="text-xs text-[#F5ECE8] mt-1">
             {isAr
               ? 'سجّل فقرة إكلينيكية أو خطاب أشعة/تحاليل وانسخها بنقرة واحدة إلى نظام المستشفى.'
               : 'Dictate clinical paragraphs, radiology impressions, or letters and copy straight to your EMR.'}
@@ -206,7 +206,7 @@ export function DictateView({ doctor, lang }) {
 
         <div className="bg-white/95 text-slate-800 rounded-2xl p-3.5 w-full sm:w-72 shadow-lg text-xs">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="font-extrabold text-[#0369A1]">Your EMR</span>
+            <span className="font-extrabold text-[#4A1D24]">Your EMR</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Dictating
@@ -224,14 +224,14 @@ export function DictateView({ doctor, lang }) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
         <div className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/40">
           <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-[#0369A1]" />
+            <Zap className="w-3.5 h-3.5 text-[#4A1D24]" />
             <span>{isAr ? 'الكلمات المملاة' : 'Dictated words'}</span>
           </div>
           <p className="text-2xl font-extrabold text-slate-900 mt-1">{totalWords}</p>
         </div>
         <div className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/40">
           <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#0369A1]" />
+            <Clock className="w-3.5 h-3.5 text-[#4A1D24]" />
             <span>{isAr ? 'الوقت الموفَّر للطبيب' : 'Time saved'}</span>
           </div>
           <p className="text-2xl font-extrabold text-slate-900 mt-1">
@@ -240,7 +240,7 @@ export function DictateView({ doctor, lang }) {
         </div>
         <div className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/40">
           <div className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-            <Gauge className="w-3.5 h-3.5 text-[#0369A1]" />
+            <Gauge className="w-3.5 h-3.5 text-[#4A1D24]" />
             <span>{isAr ? 'معدل السرعة' : 'Speed'}</span>
           </div>
           <p className="text-2xl font-extrabold text-slate-900 mt-1">{avgWpm} wpm</p>
@@ -260,7 +260,7 @@ export function DictateView({ doctor, lang }) {
             onClick={() => setActiveSubTab(tb.id)}
             className={`pb-2.5 border-b-2 transition cursor-pointer ${
               activeSubTab === tb.id
-                ? 'border-[#0369A1] text-[#0369A1]'
+                ? 'border-[#4A1D24] text-[#4A1D24]'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -299,16 +299,16 @@ export function DictateView({ doctor, lang }) {
               {filtered.map((d) => (
                 <div
                   key={d.id}
-                  className="p-4 rounded-2xl border border-slate-200/80 hover:border-sky-300 flex items-start justify-between gap-3 bg-slate-50/40"
+                  className="p-4 rounded-2xl border border-slate-200/80 hover:border-[#C29B8D] flex items-start justify-between gap-3 bg-slate-50/40"
                 >
                   <div>
-                    <span className="text-[10px] font-bold text-[#0369A1]">{d.time}</span>
+                    <span className="text-[10px] font-bold text-[#4A1D24]">{d.time}</span>
                     <p className="text-xs sm:text-sm text-slate-800 mt-1 leading-relaxed">{d.text}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => copyItem(d)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#0369A1] shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#4A1D24] shrink-0 cursor-pointer"
                   >
                     {copiedId === d.id ? (
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -349,14 +349,14 @@ export function DictateView({ doctor, lang }) {
                 setNewTrigger('')
                 setNewExpansion('')
               }}
-              className="px-4 py-2 rounded-xl bg-[#0369A1] text-white text-xs font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#4A1D24] text-white text-xs font-bold cursor-pointer"
             >
               {isAr ? 'إضافة' : 'Add'}
             </button>
           </div>
           {snippets.map((s, idx) => (
             <div key={idx} className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50">
-              <span className="text-xs font-mono font-extrabold text-[#0369A1]">{s.trigger}</span>
+              <span className="text-xs font-mono font-extrabold text-[#4A1D24]">{s.trigger}</span>
               <p className="text-xs text-slate-700 mt-1">{s.expansion}</p>
             </div>
           ))}
@@ -376,7 +376,7 @@ export function DictateView({ doctor, lang }) {
               onClick={() => setTone(opt.id)}
               className={`p-4 rounded-2xl border text-start transition cursor-pointer ${
                 tone === opt.id
-                  ? 'border-[#0369A1] bg-sky-50 text-[#0369A1]'
+                  ? 'border-[#4A1D24] bg-[#F6EEEA] text-[#4A1D24]'
                   : 'border-slate-200 bg-white text-slate-700'
               }`}
             >
@@ -392,7 +392,7 @@ export function DictateView({ doctor, lang }) {
 
 const EMR_SYSTEMS = [
   { name: 'Google Drive', tag: 'Cloud Storage', badge: 'Ready', color: 'bg-emerald-50 text-emerald-700' },
-  { name: 'Microsoft SharePoint', tag: 'Enterprise Docs', badge: 'Ready', color: 'bg-sky-50 text-[#0369A1]' },
+  { name: 'Microsoft SharePoint', tag: 'Enterprise Docs', badge: 'Ready', color: 'bg-[#F6EEEA] text-[#4A1D24]' },
   { name: 'Epic / Cerner HL7 FHIR', tag: 'Hospital EHR', badge: 'Scribe Sync', color: 'bg-indigo-50 text-indigo-700' },
   { name: 'Vezeeta Clinic / فيزيتا', tag: 'MENA Practice', badge: 'Scribe Sync', color: 'bg-rose-50 text-rose-700' },
   { name: 'Cliniko', tag: 'Practice Mgmt', badge: 'Scribe Sync', color: 'bg-cyan-50 text-cyan-700' },
@@ -415,7 +415,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
     <div className="no-print fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl max-w-4xl w-full h-[540px] shadow-2xl border border-slate-200 flex overflow-hidden">
         {/* Left Settings Sidebar matching Heidi Settings Modal */}
-        <div className="w-56 bg-[#EEF5FA] border-e border-sky-200/70 p-4 flex flex-col justify-between shrink-0">
+        <div className="w-56 bg-[#F2EAE3] border-e border-[#DFC9BF]/80 p-4 flex flex-col justify-between shrink-0">
           <div className="space-y-4">
             <h3 className="text-sm font-extrabold text-slate-900 px-2">
               {isAr ? 'الإعدادات والربط' : 'Settings'}
@@ -430,8 +430,8 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                 onClick={() => setTab('profile')}
                 className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   tab === 'profile'
-                    ? 'bg-[#0369A1] text-white'
-                    : 'text-slate-700 hover:bg-sky-100/70'
+                    ? 'bg-[#4A1D24] text-white'
+                    : 'text-slate-700 hover:bg-[#EADCD5]/80'
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
@@ -443,8 +443,8 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                 onClick={() => setTab('engine')}
                 className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   tab === 'engine'
-                    ? 'bg-[#0369A1] text-white'
-                    : 'text-slate-700 hover:bg-sky-100/70'
+                    ? 'bg-[#4A1D24] text-white'
+                    : 'text-slate-700 hover:bg-[#EADCD5]/80'
                 }`}
               >
                 <Monitor className="w-3.5 h-3.5" />
@@ -452,7 +452,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
               </button>
             </div>
 
-            <div className="space-y-1 pt-2 border-t border-sky-200/60">
+            <div className="space-y-1 pt-2 border-t border-[#DFC9BF]/70">
               <p className="text-[10px] font-bold text-slate-400 px-2 uppercase">
                 {isAr ? 'التكامل مع المستشفيات' : 'Integrations'}
               </p>
@@ -461,8 +461,8 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                 onClick={() => setTab('emr')}
                 className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   tab === 'emr'
-                    ? 'bg-[#0369A1] text-white'
-                    : 'text-slate-700 hover:bg-sky-100/70'
+                    ? 'bg-[#4A1D24] text-white'
+                    : 'text-slate-700 hover:bg-[#EADCD5]/80'
                 }`}
               >
                 <Blocks className="w-3.5 h-3.5" />
@@ -474,8 +474,8 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                 onClick={() => setTab('privacy')}
                 className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                   tab === 'privacy'
-                    ? 'bg-[#0369A1] text-white'
-                    : 'text-slate-700 hover:bg-sky-100/70'
+                    ? 'bg-[#4A1D24] text-white'
+                    : 'text-slate-700 hover:bg-[#EADCD5]/80'
                 }`}
               >
                 <FileCheck2 className="w-3.5 h-3.5" />
@@ -501,7 +501,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
 
           {tab === 'emr' && (
             <div>
-              <span className="text-[11px] font-bold text-[#0369A1]">
+              <span className="text-[11px] font-bold text-[#4A1D24]">
                 {isAr ? 'التكامل المؤسسي' : 'Integrations'}
               </span>
               <h2 className="text-2xl font-extrabold text-slate-900 mb-4">
@@ -519,7 +519,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                       ? 'ابحث عن نظام السجل الطبي الإلكتروني (Electronic Medical Record)...'
                       : 'Search for an Electronic Medical Record...'
                   }
-                  className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs outline-none focus:border-[#0369A1]"
+                  className="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs outline-none focus:border-[#4A1D24]"
                 />
               </div>
 
@@ -529,7 +529,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                   return (
                     <div
                       key={sys.name}
-                      className="p-4 rounded-2xl border border-slate-200/80 hover:border-sky-300 bg-white flex flex-col justify-between gap-3 transition"
+                      className="p-4 rounded-2xl border border-slate-200/80 hover:border-[#C29B8D] bg-white flex flex-col justify-between gap-3 transition"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2">
@@ -550,7 +550,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
                         className={`w-full py-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
                           isConn
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-slate-50 hover:bg-sky-50 text-[#0369A1] border border-slate-200'
+                            : 'bg-slate-50 hover:bg-[#F5ECE8] text-[#4A1D24] border border-slate-200'
                         }`}
                       >
                         <span>
@@ -590,7 +590,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
               <h2 className="text-xl font-extrabold text-slate-900">
                 {isAr ? 'حالة خادم المعالجة الصوتية' : 'Audio Processing Node Status'}
               </h2>
-              <div className="p-5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2">
+              <div className="p-5 rounded-2xl bg-[#F5ECE8]/80 border border-[#DFC9BF] space-y-2">
                 <div className="flex items-center gap-2 text-emerald-700 font-extrabold text-xs">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>محرك ذكاء اصطناعي على لاب توب سعيد العراقي — متصل ونشط</span>
@@ -607,7 +607,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
           {tab === 'privacy' && (
             <div className="space-y-4">
               <div>
-                <span className="text-[11px] font-bold text-[#0369A1]">
+                <span className="text-[11px] font-bold text-[#4A1D24]">
                   {isAr ? 'الامتثال وحوكمة البيانات' : 'Data Governance & Compliance'}
                 </span>
                 <h2 className="text-xl font-extrabold text-slate-900">
