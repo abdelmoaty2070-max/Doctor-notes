@@ -2,17 +2,23 @@ import os
 import re
 import json
 import time
-import sqlite3
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Optional, List
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
+from backend.db import (
+    is_supabase_active,
+    db_list_patients,
+    db_upsert_patient,
+    db_save_session,
+    db_list_sessions,
+)
 
 load_dotenv()
 
-app = FastAPI(title="Doctor Notes Pro API", version="2.0.0")
+app = FastAPI(title="Doctor Notes Pro API", version="2.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,45 +27,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-DB_DIR = "/tmp" if os.getenv("VERCEL") else os.path.dirname(__file__)
-DB_PATH = os.path.join(DB_DIR, "doctor_notes.db")
-
-
-def init_db():
-    conn = sqlite3.connect(DB_PATH)
-    c = conn.cursor()
-    c.execute(
-        """
-        CREATE TABLE IF NOT EXISTS sessions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            doctor_name TEXT NOT NULL,
-            specialty TEXT NOT NULL,
-            dialect TEXT NOT NULL,
-            patient_name TEXT,
-            soap_json TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        )
-        """
-    )
-    c.execute(
-        """
-        CREATE TABLE IF NOT EXISTS patients (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            age TEXT,
-            gender TEXT,
-            phone TEXT,
-            notes TEXT,
-            created_at TEXT NOT NULL
-        )
-        """
-    )
-    conn.commit()
-    conn.close()
-
-
-init_db()
 
 
 class LoginRequest(BaseModel):
@@ -93,7 +60,8 @@ class SaveSessionRequest(BaseModel):
     doctor_name: str
     specialty: str
     dialect: str
-    patient_name: Optional[str] = "PT-101"
+    patient_id: Optional[int] = None
+    patient_name: Optional[str] = "PT-1001"
     context_notes: Optional[str] = ""
     soap: dict
 
@@ -129,11 +97,11 @@ class EvidenceQueryRequest(BaseModel):
 
 
 class PatientCreateRequest(BaseModel):
-    name: str  # Stores Patient Identifier / MRN code only
-    age: Optional[str] = ""
-    gender: Optional[str] = ""
-    phone: Optional[str] = ""
+    identifier: Optional[str] = ""
+    name: Optional[str] = ""
+    context_notes: Optional[str] = ""
     notes: Optional[str] = ""
+    doctor_name: Optional[str] = ""
 
 
 MAX_AUDIO_BYTES = 4_500_000
@@ -327,7 +295,8 @@ def health():
         "status": "ok",
         "service": "Doctor Notes Pro API",
         "engine": "saeed-aliraqi-laptop-node",
-        "version": "2.0.0",
+        "database": "supabase" if is_supabase_active() else "local-sqlite",
+        "version": "2.2.0",
         "engine_ready": bool(os.getenv("GEMINI_API_KEY") and os.getenv("GEMINI_API_KEY") != "your_gemini_api_key_here"),
     }
 
@@ -524,99 +493,33 @@ def ask_evidence(req: EvidenceQueryRequest):
         return {"answer": fallback_answer, "engine": "saeed-local-node"}
 
 
-def purge_expired_sessions():
-    """Automatically delete clinical session drafts older than 14 days (Heidi-style retention)."""
-    cutoff = (datetime.now() - timedelta(days=14)).isoformat()
-    conn = sqlite3.connect(DB_PATH)
-    c = conn.cursor()
-    c.execute("DELETE FROM sessions WHERE created_at < ?", (cutoff,))
-    conn.commit()
-    conn.close()
-
-
 @app.post("/api/sessions/save")
 def save_session(req: SaveSessionRequest):
-    purge_expired_sessions()
-    conn = sqlite3.connect(DB_PATH)
-    c = conn.cursor()
-    created_at = datetime.now().isoformat()
-    c.execute(
-        """
-        INSERT INTO sessions (doctor_name, specialty, dialect, patient_name, soap_json, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """,
-        (
-            req.doctor_name,
-            req.specialty,
-            req.dialect,
-            req.patient_name,
-            json.dumps(req.soap, ensure_ascii=False),
-            created_at,
-        ),
+    return db_save_session(
+        doctor_name=req.doctor_name,
+        specialty=req.specialty,
+        dialect=req.dialect,
+        patient_identifier=req.patient_name or "PT-1001",
+        context_notes=req.context_notes or "",
+        soap=req.soap,
+        patient_id=req.patient_id,
     )
-    session_id = c.lastrowid
-    conn.commit()
-    conn.close()
-    return {"id": session_id, "created_at": created_at, "status": "saved"}
 
 
 @app.get("/api/sessions")
 def list_sessions():
-    purge_expired_sessions()
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    c = conn.cursor()
-    rows = c.execute("SELECT * FROM sessions ORDER BY id DESC LIMIT 30").fetchall()
-    conn.close()
-    result = []
-    for r in rows:
-        result.append(
-            {
-                "id": r["id"],
-                "doctor_name": r["doctor_name"],
-                "specialty": r["specialty"],
-                "dialect": r["dialect"],
-                "patient_name": r["patient_name"],
-                "soap": json.loads(r["soap_json"]),
-                "created_at": r["created_at"],
-            }
-        )
-    return {"sessions": result}
+    return {"sessions": db_list_sessions()}
 
 
 @app.get("/api/patients")
 def list_patients():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    c = conn.cursor()
-    rows = c.execute("SELECT * FROM patients ORDER BY id DESC LIMIT 50").fetchall()
-    conn.close()
-    return {"patients": [dict(r) for r in rows]}
+    return {"patients": db_list_patients()}
 
 
 @app.post("/api/patients")
 def create_patient(req: PatientCreateRequest):
-    if not req.name.strip():
-        raise HTTPException(status_code=400, detail="يرجى إدخال كود المريض")
-    conn = sqlite3.connect(DB_PATH)
-    c = conn.cursor()
-    created_at = datetime.now().isoformat()
-    c.execute(
-        """
-        INSERT INTO patients (name, age, gender, phone, notes, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """,
-        (req.name.strip(), req.age, req.gender, req.phone, req.notes, created_at),
-    )
-    pid = c.lastrowid
-    conn.commit()
-    conn.close()
-    return {
-        "id": pid,
-        "name": req.name.strip(),
-        "age": req.age,
-        "gender": req.gender,
-        "phone": req.phone,
-        "notes": req.notes,
-        "created_at": created_at,
-    }
+    ident = (req.identifier or req.name or "").strip()
+    if not ident:
+        raise HTTPException(status_code=400, detail="يرجى إدخال كود الحالة المرجعي")
+    ctx = (req.context_notes or req.notes or "").strip()
+    return db_upsert_patient(identifier=ident, context_notes=ctx, doctor_name=req.doctor_name or "")

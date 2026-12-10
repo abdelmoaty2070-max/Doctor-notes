@@ -19,9 +19,11 @@ import {
   Sparkles,
   Pill,
   Trash2,
-  Hash,
+  UserCheck,
+  UserPlus,
   X,
 } from 'lucide-react'
+import PatientSelectorModal from './PatientSelectorModal'
 
 const DIALECTS = [
   'المصرية',
@@ -68,6 +70,8 @@ export default function MobileClinicalApp({
   doctor,
   lang,
   sessions,
+  patients,
+  onAddPatient,
   onSessionSaved,
   onTasksExtracted,
   templates,
@@ -92,8 +96,10 @@ export default function MobileClinicalApp({
   const [showTemplateSheet, setShowTemplateSheet] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0])
   const [dialect, setDialect] = useState(defaultDialect || 'المصرية')
+  const [patientRecord, setPatientRecord] = useState(null)
   const [patientId, setPatientId] = useState('')
   const [contextNotes, setContextNotes] = useState('')
+  const [showPatientSelector, setShowPatientSelector] = useState(false)
 
   // Audio Recording Lifecycle: 'idle' | 'recording' | 'paused' | 'processing' | 'result'
   const [recState, setRecState] = useState('idle')
@@ -166,6 +172,7 @@ export default function MobileClinicalApp({
 
   const openNewEncounter = () => {
     cleanupRecording()
+    setPatientRecord(null)
     setPatientId('')
     setContextNotes('')
     setSoap(EMPTY_SOAP)
@@ -193,6 +200,10 @@ export default function MobileClinicalApp({
   }
 
   const startRecording = async () => {
+    if (!patientId.trim()) {
+      setShowPatientSelector(true)
+      return
+    }
     setError('')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -315,6 +326,7 @@ export default function MobileClinicalApp({
           doctor_name: doctor.name,
           specialty: doctor.specialty,
           dialect,
+          patient_id: patientRecord?.id || null,
           patient_name: finalCode,
           context_notes: contextNotes,
           soap: data.soap,
@@ -625,33 +637,44 @@ export default function MobileClinicalApp({
               )}
             </div>
 
-            {/* Bottom Clear Patient Code Input Field + Template Pill + Context Box */}
+            {/* Bottom Heidi-style "Add patient details" Trigger Button -> Opens Select/Create DB Modal */}
             <div className="space-y-3 max-w-md mx-auto w-full">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
-                <span>{isAr ? 'كود المريض المرجعي (قبل أو أثناء الجلسة):' : 'Patient Reference Code:'}</span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-slate-500">
-                  <span>{formatTime(seconds)}</span>
-                  {recState !== 'idle' && <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />}
-                </span>
+              <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-500">
+                <span>{formatTime(seconds)}</span>
+                {recState !== 'idle' && <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />}
               </div>
 
-              <div className="flex items-center gap-2 bg-white border-2 border-[#DFC9BF] focus-within:border-[#6E2B35] rounded-2xl px-3.5 py-2.5 shadow-2xs transition">
-                <Hash className="w-4 h-4 text-[#6E2B35] shrink-0" />
-                <input
-                  type="text"
-                  value={patientId}
-                  onChange={(e) => setPatientId(e.target.value)}
-                  placeholder={isAr ? 'اكتب كود المريض هنا (مثال: PT-1042)' : 'Enter patient code (e.g. PT-1042)'}
-                  className="flex-1 min-w-0 text-sm font-extrabold text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPatientId(`PT-${1040 + sessions.length + 1}`)}
-                  className="px-2.5 py-1 rounded-xl bg-[#F6EEEA] hover:bg-[#F1E5DF] text-[#6E2B35] text-[11px] font-extrabold shrink-0 cursor-pointer"
-                >
-                  {isAr ? 'كود تلقائي' : 'Auto ID'}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowPatientSelector(true)}
+                className="w-full flex items-center justify-between py-2.5 px-3.5 rounded-2xl bg-white border-2 border-[#DFC9BF] hover:border-[#6E2B35] text-start shadow-2xs transition cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {patientId ? (
+                    <UserCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                  ) : (
+                    <UserPlus className="w-5 h-5 text-[#6E2B35] shrink-0" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-base font-extrabold text-slate-900 truncate">
+                      {patientId
+                        ? `${isAr ? 'كود الحالة:' : 'Patient ID:'} ${patientId}`
+                        : isAr
+                        ? 'تحديد أو إنشاء كود الحالة (مطلوب)'
+                        : 'Add patient details'}
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {patientId
+                        ? isAr
+                          ? 'مرتبط بقاعدة البيانات — اضغط للتغيير'
+                          : 'Linked to database — tap to switch'
+                        : isAr
+                        ? 'اضغط لاختيار كود مسجل أو إنشاء كود جديد في قاعدة البيانات'
+                        : 'Tap to select or create a patient identifier in database'}
+                    </p>
+                  </div>
+                </div>
+              </button>
 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
@@ -951,6 +974,24 @@ export default function MobileClinicalApp({
               </p>
             </div>
           </div>
+        )}
+
+        {/* Patient Identifier Selector / Creator Modal (Matches Heidi Photos 1, 3, 4) */}
+        {showPatientSelector && (
+          <PatientSelectorModal
+            patients={patients}
+            selectedIdentifier={patientId}
+            onSelectPatient={(p) => {
+              setPatientRecord(p)
+              setPatientId(p.identifier || p.name)
+              if ((p.context_notes || p.notes) && !contextNotes) {
+                setContextNotes(p.context_notes || p.notes)
+              }
+            }}
+            onCreatePatient={onAddPatient}
+            onClose={() => setShowPatientSelector(false)}
+            lang={lang}
+          />
         )}
 
         {/* Bottom Sheet for Selecting Clinical Template */}

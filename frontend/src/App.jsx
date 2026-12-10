@@ -111,21 +111,27 @@ export default function App() {
   }
 
   const handleAddPatient = async (pData) => {
+    const payload = { ...pData, doctor_name: doctor?.name || '' }
     try {
       const res = await fetch('/api/patients', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(pData),
+        body: JSON.stringify(payload),
       })
       if (res.ok) {
         const created = await res.json()
-        setPatients((prev) => [created, ...prev])
-        return
+        setPatients((prev) => {
+          const filtered = prev.filter((x) => (x.identifier || x.name) !== (created.identifier || created.name))
+          return [created, ...filtered]
+        })
+        return created
       }
     } catch {
       // fallback
     }
-    setPatients((prev) => [{ id: Date.now(), ...pData }, ...prev])
+    const localItem = { id: Date.now(), ...payload }
+    setPatients((prev) => [localItem, ...prev])
+    return localItem
   }
 
   const useMobileExperience = isMobileViewport || mobilePreviewOnDesktop
@@ -190,6 +196,8 @@ export default function App() {
         doctor={doctor}
         lang={lang}
         sessions={sessions}
+        patients={patients}
+        onAddPatient={handleAddPatient}
         onSessionSaved={handleSessionSaved}
         onTasksExtracted={handleTasksExtracted}
         templates={templates}
@@ -358,6 +366,8 @@ export default function App() {
             doctor={doctor}
             lang={lang}
             sessions={sessions}
+            patients={patients}
+            onAddPatient={handleAddPatient}
             onSessionSaved={handleSessionSaved}
             onTasksExtracted={handleTasksExtracted}
             templates={templates}

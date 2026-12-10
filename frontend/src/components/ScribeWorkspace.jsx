@@ -22,10 +22,12 @@ import {
   Zap,
   Calendar,
   Globe2,
-  Hash,
+  UserCheck,
+  UserPlus,
   X,
 } from 'lucide-react'
 import { UI_TEXT } from '../data/clinicalCatalog'
+import PatientSelectorModal from './PatientSelectorModal'
 
 const DIALECTS = [
   'المصرية',
@@ -73,6 +75,8 @@ export default function ScribeWorkspace({
   doctor,
   lang,
   sessions,
+  patients,
+  onAddPatient,
   onSessionSaved,
   onTasksExtracted,
   templates,
@@ -85,7 +89,9 @@ export default function ScribeWorkspace({
   const t = UI_TEXT[lang]
 
   const [activeSessionId, setActiveSessionId] = useState('current')
-  const [patientName, setPatientName] = useState(initialPatient?.name || '')
+  const [patientRecord, setPatientRecord] = useState(initialPatient || null)
+  const [patientName, setPatientName] = useState(initialPatient?.identifier || initialPatient?.name || '')
+  const [showPatientSelector, setShowPatientSelector] = useState(false)
   const [dialect, setDialect] = useState('المصرية')
   const [contextNotes, setContextNotes] = useState(initialPatient?.notes || '')
   const [soap, setSoap] = useState(EMPTY_SOAP)
@@ -233,6 +239,10 @@ export default function ScribeWorkspace({
   }
 
   const handleStartRecording = async () => {
+    if (!patientName.trim()) {
+      setShowPatientSelector(true)
+      return
+    }
     setError('')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -468,6 +478,7 @@ export default function ScribeWorkspace({
           doctor_name: doctor.name,
           specialty: doctor.specialty,
           dialect,
+          patient_id: patientRecord?.id || null,
           patient_name: finalPatient,
           context_notes: contextNotes,
           soap,
@@ -682,27 +693,56 @@ export default function ScribeWorkspace({
           </div>
         )}
 
+        {showPatientSelector && (
+          <PatientSelectorModal
+            patients={patients}
+            selectedIdentifier={patientName}
+            onSelectPatient={(p) => {
+              setPatientRecord(p)
+              setPatientName(p.identifier || p.name)
+              if ((p.context_notes || p.notes) && !contextNotes) {
+                setContextNotes(p.context_notes || p.notes)
+              }
+            }}
+            onCreatePatient={onAddPatient}
+            onClose={() => setShowPatientSelector(false)}
+            lang={lang}
+          />
+        )}
+
         {/* Top Encounter Header Bar */}
         <div className="no-print px-5 pt-4 pb-3 border-b border-slate-100">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Explicit Boxed Patient Identifier Input */}
-            <div className="flex items-center gap-2 bg-[#FCF9F6] border-2 border-[#DFC9BF] focus-within:border-[#6E2B35] focus-within:bg-white rounded-2xl px-3.5 py-2 flex-1 min-w-[260px] max-w-md transition">
-              <Hash className="w-4 h-4 text-[#6E2B35] shrink-0" />
-              <input
-                type="text"
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                placeholder={t.addPatientPlaceholder}
-                className="flex-1 min-w-0 text-sm font-extrabold text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
-              />
-              <button
-                type="button"
-                onClick={() => setPatientName(`PT-${1040 + sessions.length + 1}`)}
-                className="px-2.5 py-1 rounded-xl bg-[#F1E5DF] hover:bg-[#EBDAD2] text-[#6E2B35] text-[11px] font-extrabold shrink-0 cursor-pointer"
-              >
-                {isAr ? 'كود تلقائي' : 'Auto ID'}
-              </button>
-            </div>
+            {/* Heidi-style Select / Create Patient Identifier Trigger */}
+            <button
+              type="button"
+              onClick={() => setShowPatientSelector(true)}
+              className="flex items-center gap-2.5 bg-[#FCF9F6] hover:bg-[#F5ECE8] border-2 border-[#DFC9BF] hover:border-[#6E2B35] rounded-2xl px-4 py-2 text-start transition cursor-pointer"
+            >
+              {patientName ? (
+                <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <UserPlus className="w-4 h-4 text-[#6E2B35] shrink-0" />
+              )}
+              <div>
+                <span className="block text-sm font-extrabold text-slate-900">
+                  {patientName
+                    ? `${isAr ? 'كود الحالة:' : 'Patient ID:'} ${patientName}`
+                    : isAr
+                    ? '+ تحديد أو تسجيل كود الحالة'
+                    : '+ Add patient details'}
+                </span>
+                <span className="block text-[10px] text-slate-500">
+                  {patientName
+                    ? isAr
+                      ? 'مسجل في قاعدة البيانات — اضغط للتبديل'
+                      : 'Linked to database — click to change'
+                    : isAr
+                    ? 'اختر من قاعدة البيانات أو أنشئ كوداً جديداً قبل البدء'
+                    : 'Select existing ID or create new patient record'}
+                </span>
+              </div>
+            </button>
 
             {/* Right Audio & Document Controls (Matches Heidi Top-Right Bar) */}
             <div className="flex flex-wrap items-center gap-2">
