@@ -37,38 +37,38 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
   const slides = isAr
     ? [
         {
-          title: 'مرحباً بك في تطبيق Doctor Notes الجديد',
-          desc: 'أعدنا تصميم التطبيق ليكون أداة خفيفة وسريعة بين يديك أثناء الحركة في العيادة أو المستشفى — تركيز أعلى وبدون أي تعقيد.',
+          title: 'ركّز مع مريضك، واترك كتابة التقارير علينا',
+          desc: 'حوّل حوار العيادة الصوتي باللهجات العربية إلى تقرير SOAP طبي احترافي وروشتة جاهزة للطباعة خلال ثوانٍ.',
         },
         {
-          title: 'إنتاجية كاملة أينما كنت',
-          desc: 'وثّق الكشف الطبي، أملِ ملاحظاتك، وعدّل تقاريرك مباشرة من هاتفك في ثوانٍ مع مزامنة فورية.',
+          title: 'مزامنة فورية بين موبايلك ولابتوب العيادة',
+          desc: 'سجّل الكشف الطبي من جيبك، وستجد التقرير والروشتة جاهزين للطباعة على لابتوب العيادة في نفس اللحظة.',
         },
         {
-          title: 'عمل متواصل بدون انقطاع',
-          desc: 'قفل الشاشة أو التنقل أثناء الكشف لن يوقف جلستك، مع ميزة إبقاء الشاشة مضاءة وحفظ التسجيل تلقائياً.',
+          title: 'توثيق متواصل بدون انقطاع',
+          desc: 'قفل الشاشة أو التنقل بين الغرف لن يوقف جلستك، مع ميزة إبقاء الشاشة مضاءة وحفظ التسجيل تلقائياً.',
         },
         {
-          title: 'إملاء طبي مباشر وسريع',
-          desc: 'انتقل بلمسة واحدة بين توثيق الحوار الكامل (SOAP) والإملاء الطبي المباشر الجاهز للنسخ لأي نظام.',
+          title: 'خصوصية طبية كاملة وإملاء فوري',
+          desc: 'أكواد حالات مرجعية بدون بيانات شخصية للمرضى، مع حذف تلقائي للمسودات بعد 14 يوماً وإملاء طبي مباشر.',
         },
       ]
     : [
         {
-          title: 'Welcome to the new Doctor Notes app',
-          desc: "We've designed a lightweight clinical tool for work on the go. Less clutter, more focus — capture notes anywhere you see patients.",
+          title: 'Focus on your patient, leave the notes to us',
+          desc: 'Turn natural clinical consultations into structured SOAP notes, referrals, and prescriptions in seconds.',
         },
         {
-          title: 'Unlock productivity on the go',
-          desc: 'Transcribe consultations, dictate letters, and edit structured notes right on your phone.',
+          title: 'Instant sync between mobile and clinic laptop',
+          desc: 'Record consultations on your phone and print structured notes straight from your clinic desktop.',
         },
         {
           title: 'Work without interruption',
           desc: 'Keep your screen awake automatically during consultations and preserve audio safely until your note is ready.',
         },
         {
-          title: 'Dictate directly into your notes',
-          desc: 'Switch effortlessly between full ambient consultation scribing and fast hands-free smart dictation.',
+          title: 'Zero-PII privacy & smart dictation',
+          desc: 'Clinic reference identifiers only with 14-day automatic deletion and fast hands-free dictation.',
         },
       ]
 
@@ -567,7 +567,7 @@ export function MobileSettingsScreen({
         </div>
 
         <p className="text-center text-[11px] text-slate-400 pb-4">
-          Doctor Notes Mobile v2.4 (Build 20261210)
+          ClinicalSteps Mobile v2.4 (Build 20261210)
         </p>
       </div>
     </div>

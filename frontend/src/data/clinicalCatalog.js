@@ -66,7 +66,7 @@ export const DEFAULT_TEMPLATES = [
     fav: true,
     titleAr: 'تقرير SOAP الإكلينيكي القياسي',
     titleEn: 'SOAP Clinical Note',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'تقرير SOAP منظم يشمل الشكوى والفحص والتقييم والخطة والأدوية.',
   },
   {
@@ -75,7 +75,7 @@ export const DEFAULT_TEMPLATES = [
     fav: true,
     titleAr: 'تاريخ مرضي وفحص سريري شامل (H & P)',
     titleEn: 'H & P (History & Physical)',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'اكتب تقرير History & Physical مفصل يشمل الشكوى الرئيسية، تاريخ المرض الحالي، التاريخ الدوائي، الفحص الجسدي، وقائمة المشكلات الطبية.',
   },
   {
@@ -84,7 +84,7 @@ export const DEFAULT_TEMPLATES = [
     fav: true,
     titleAr: 'خطاب شرح مبسط وإرشادات للمريض',
     titleEn: 'Patient Explainer Letter',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'اكتب رسالة دافئة ومبسطة موجهة للمريض تشرح حالته بلغة غير معقدة، وتوضح خطوات العلاج ومواعيد الأدوية وعلامات التحذير.',
   },
   {
@@ -93,7 +93,7 @@ export const DEFAULT_TEMPLATES = [
     fav: true,
     titleAr: 'خطاب تحويل طبي لاستشاري (Referral Letter)',
     titleEn: 'Specialist Referral Letter',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'اكتب خطاب تحويل طبي رسمي موجه لزميل استشاري يلخص حالة المريض، الفحوصات الحالية، وسبب التحويل المهني.',
   },
   {
@@ -102,7 +102,7 @@ export const DEFAULT_TEMPLATES = [
     fav: false,
     titleAr: 'تقرير طوارئ وخروج من المستشفى',
     titleEn: 'ED Assessment & Discharge Letter',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'اكتب ملخص تقييم طوارئ وتقرير خروج رسمي يشمل التشخيص عند الخروج، الأدوية الموصوفة، وتعليمات المتابعة.',
   },
   {
@@ -111,7 +111,7 @@ export const DEFAULT_TEMPLATES = [
     fav: false,
     titleAr: 'تقرير مرور صباحي وتسليم مناوبة (ISBAR)',
     titleEn: 'Ward Round / Clinical Handover Note',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'صغ التقرير بنظام ISBAR لتسليم الحالة بين الأطباء المناوبين بشكل مركز ودقيق.',
   },
   {
@@ -120,7 +120,7 @@ export const DEFAULT_TEMPLATES = [
     fav: false,
     titleAr: 'محضر اجتماع الفريق الطبي متعدد التخصصات',
     titleEn: 'MDT / Clinical Team Meeting Note',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'صغ محضر مناقشة حالة طبية بين فريق متعدد التخصصات مع التوصيات المعتمدة.',
   },
   {
@@ -129,14 +129,14 @@ export const DEFAULT_TEMPLATES = [
     fav: false,
     titleAr: 'شهادة إجازة مرضية وتقرير راحة طبية',
     titleEn: 'Medical Certificate / Sick Leave Form',
-    creator: 'Doctor Notes',
+    creator: 'ClinicalSteps',
     prompt: 'صغ شهادة طبية رسمية تفيد بحضور المريض للكشف وحاجته للراحة الطبية مع عدم إفشاء تفاصيل حساسة غير لازمة.',
   },
 ]
 
 export const UI_TEXT = {
   ar: {
-    brand: 'Doctor Notes',
+    brand: 'ClinicalSteps',
     navScribe: 'الموثّق',
     navEvidence: 'الدليل الطبي',
     navTasks: 'المهام',
@@ -174,7 +174,7 @@ export const UI_TEXT = {
     summaryLabel: 'الملخص الإكلينيكي السريع',
   },
   en: {
-    brand: 'Doctor Notes',
+    brand: 'ClinicalSteps',
     navScribe: 'Scribe',
     navEvidence: 'Evidence',
     navTasks: 'Tasks',
