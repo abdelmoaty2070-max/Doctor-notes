@@ -141,14 +141,18 @@ def db_purge_expired_sessions():
     conn.close()
 
 
-def db_list_patients() -> List[Dict[str, Any]]:
+def db_list_patients(doctor_name: Optional[str] = None) -> List[Dict[str, Any]]:
+    clean_doc = (doctor_name or "").strip()
     url, key = get_supabase_config()
     if url and key:
         try:
+            params = {"select": "*", "order": "id.desc", "limit": "100"}
+            if clean_doc:
+                params["doctor_name"] = f"eq.{clean_doc}"
             with httpx.Client(timeout=8.0) as client:
                 r = client.get(
                     f"{url}/rest/v1/patients",
-                    params={"select": "*", "order": "id.desc", "limit": "100"},
+                    params=params,
                     headers=_sb_headers(key),
                 )
                 if r.status_code == 200:
@@ -169,7 +173,13 @@ def db_list_patients() -> List[Dict[str, Any]]:
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    rows = conn.execute("SELECT * FROM patients ORDER BY id DESC LIMIT 100").fetchall()
+    if clean_doc:
+        rows = conn.execute(
+            "SELECT * FROM patients WHERE doctor_name = ? ORDER BY id DESC LIMIT 100",
+            (clean_doc,),
+        ).fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM patients ORDER BY id DESC LIMIT 100").fetchall()
     conn.close()
     result = []
     for r in rows:
@@ -636,15 +646,19 @@ def db_save_session(
     }
 
 
-def db_list_sessions() -> List[Dict[str, Any]]:
+def db_list_sessions(doctor_name: Optional[str] = None) -> List[Dict[str, Any]]:
     db_purge_expired_sessions()
+    clean_doc = (doctor_name or "").strip()
     url, key = get_supabase_config()
     if url and key:
         try:
+            params = {"select": "*", "order": "id.desc", "limit": "40"}
+            if clean_doc:
+                params["doctor_name"] = f"eq.{clean_doc}"
             with httpx.Client(timeout=8.0) as client:
                 r = client.get(
                     f"{url}/rest/v1/sessions",
-                    params={"select": "*", "order": "id.desc", "limit": "40"},
+                    params=params,
                     headers=_sb_headers(key),
                 )
                 if r.status_code == 200:
@@ -669,7 +683,13 @@ def db_list_sessions() -> List[Dict[str, Any]]:
 
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    rows = conn.execute("SELECT * FROM sessions ORDER BY id DESC LIMIT 40").fetchall()
+    if clean_doc:
+        rows = conn.execute(
+            "SELECT * FROM sessions WHERE doctor_name = ? ORDER BY id DESC LIMIT 40",
+            (clean_doc,),
+        ).fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM sessions ORDER BY id DESC LIMIT 40").fetchall()
     conn.close()
     result = []
     for r in rows:

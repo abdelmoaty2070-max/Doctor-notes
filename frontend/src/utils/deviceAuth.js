@@ -51,12 +51,31 @@ function fnv1aHash(str) {
   return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`
 }
 
+const DEVICE_INSTALL_KEY = 'cs_device_install_salt_v2'
+
+function getOrCreateInstallSalt() {
+  try {
+    let salt = localStorage.getItem(DEVICE_INSTALL_KEY)
+    if (!salt) {
+      salt =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID().slice(0, 8)
+          : Math.random().toString(36).slice(2, 10)
+      localStorage.setItem(DEVICE_INSTALL_KEY, salt)
+    }
+    return salt
+  } catch {
+    return 'mem0'
+  }
+}
+
 export function getDeviceIdentity() {
   const ua = navigator.userAgent || ''
   const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
   const deviceType = isMobileUa ? 'mobile' : 'desktop'
 
-  // Deterministic hardware signature (identical in normal mode, incognito, and after cache clear)
+  // Hybrid signature: Hardware/GPU fingerprint + per-device install salt
+  // Prevents false collisions between two different doctors owning the exact same iPhone model!
   const hwSignals = [
     navigator.platform || '',
     screen.width,
@@ -71,7 +90,8 @@ export function getDeviceIdentity() {
     deviceType,
   ].join('|')
 
-  const deviceId = `hw_${deviceType}_${fnv1aHash(hwSignals)}_${screen.width}x${screen.height}`
+  const installSalt = getOrCreateInstallSalt()
+  const deviceId = `hw_${deviceType}_${fnv1aHash(hwSignals)}_${installSalt}`
 
   let osLabel = 'Desktop'
   if (/Android/i.test(ua)) {

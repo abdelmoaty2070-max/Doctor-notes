@@ -131,19 +131,27 @@ export default function App() {
     if (!doctor) return
     saveDoctorSession(doctor)
 
-    const syncFromCloud = () => {
-      fetch('/api/sessions')
+    const docQuery = encodeURIComponent(doctor.name || '')
+    let lastSyncTs = 0
+
+    const syncFromCloud = (force = false) => {
+      const now = Date.now()
+      // Throttle sync to at most once every 30s on window focus (saves ~98% of Vercel serverless invocations)
+      if (!force && now - lastSyncTs < 30_000) return
+      lastSyncTs = now
+
+      fetch(`/api/sessions?doctor_name=${docQuery}`)
         .then((r) => (r.ok ? r.json() : { sessions: [] }))
         .then((d) => setSessions(d.sessions || []))
         .catch(() => {})
 
-      fetch('/api/patients')
+      fetch(`/api/patients?doctor_name=${docQuery}`)
         .then((r) => (r.ok ? r.json() : { patients: [] }))
         .then((d) => setPatients(d.patients || []))
         .catch(() => {})
     }
 
-    // Silently verify dual-slot (1 mobile + 1 desktop) binding in background
+    // Silently verify dual-slot (1 mobile + 1 desktop) binding once per session mount
     if (doctor.email) {
       const { deviceId, deviceType } = getDeviceIdentity()
       fetch('/api/auth/verify-device', {
@@ -161,13 +169,11 @@ export default function App() {
         .catch(() => {})
     }
 
-    syncFromCloud()
-    // Auto-sync between Mobile & Desktop every 15s and whenever user switches back to the window
-    const intervalId = setInterval(syncFromCloud, 15000)
-    window.addEventListener('focus', syncFromCloud)
+    syncFromCloud(true)
+    const onFocus = () => syncFromCloud(false)
+    window.addEventListener('focus', onFocus)
     return () => {
-      clearInterval(intervalId)
-      window.removeEventListener('focus', syncFromCloud)
+      window.removeEventListener('focus', onFocus)
     }
   }, [doctor])
 

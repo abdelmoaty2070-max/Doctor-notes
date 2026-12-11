@@ -838,13 +838,17 @@ def save_session(req: SaveSessionRequest):
 
 
 @app.get("/api/sessions")
-def list_sessions():
-    return {"sessions": db_list_sessions()}
+def list_sessions(doctor_name: Optional[str] = None):
+    if not (doctor_name or "").strip():
+        return {"sessions": []}
+    return {"sessions": db_list_sessions(doctor_name=doctor_name)}
 
 
 @app.get("/api/patients")
-def list_patients():
-    return {"patients": db_list_patients()}
+def list_patients(doctor_name: Optional[str] = None):
+    if not (doctor_name or "").strip():
+        return {"patients": []}
+    return {"patients": db_list_patients(doctor_name=doctor_name)}
 
 
 @app.post("/api/patients")
