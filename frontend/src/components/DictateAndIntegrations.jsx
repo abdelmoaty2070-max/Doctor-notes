@@ -391,14 +391,14 @@ export function DictateView({ doctor, lang }) {
 }
 
 const EMR_SYSTEMS = [
-  { name: 'Google Drive', tag: 'Cloud Storage', badge: 'Ready', color: 'bg-emerald-50 text-emerald-700' },
-  { name: 'Microsoft SharePoint', tag: 'Enterprise Docs', badge: 'Ready', color: 'bg-[#F6EEEA] text-[#6E2B35]' },
-  { name: 'Epic / Cerner HL7 FHIR', tag: 'Hospital EHR', badge: 'Scribe Sync', color: 'bg-indigo-50 text-indigo-700' },
-  { name: 'Vezeeta Clinic / فيزيتا', tag: 'MENA Practice', badge: 'Scribe Sync', color: 'bg-rose-50 text-rose-700' },
-  { name: 'Cliniko', tag: 'Practice Mgmt', badge: 'Scribe Sync', color: 'bg-cyan-50 text-cyan-700' },
-  { name: 'Athenahealth', tag: 'Cloud EMR', badge: 'Scribe Sync', color: 'bg-emerald-50 text-emerald-700' },
-  { name: 'CareStack', tag: 'Clinic Suite', badge: 'API', color: 'bg-amber-50 text-amber-700' },
-  { name: 'Best Practice / Altera', tag: 'Clinical EHR', badge: 'Scribe Sync', color: 'bg-purple-50 text-purple-700' },
+  { name: 'Oracle Cerner (Millennium)', tag: 'GCC & Major Hospitals (HL7 FHIR)', badge: 'HL7 FHIR', color: 'bg-sky-50 text-sky-800' },
+  { name: 'InterSystems TrakCare', tag: 'Saudi & UAE Hospitals', badge: 'HL7 FHIR', color: 'bg-indigo-50 text-indigo-700' },
+  { name: 'Epic Systems EHR', tag: 'Enterprise Hospitals', badge: 'HL7 FHIR', color: 'bg-purple-50 text-purple-700' },
+  { name: 'Vezeeta Clinic / فيزيتا', tag: 'Egypt, KSA & Jordan Clinics', badge: 'Clinic Sync', color: 'bg-rose-50 text-rose-700' },
+  { name: 'Medica CloudCare / HealthInsights', tag: 'MENA Private Hospitals', badge: 'REST API', color: 'bg-emerald-50 text-emerald-700' },
+  { name: 'BestCare / VIDA (السعودية)', tag: 'KSA & Gulf Medical Centers', badge: 'HL7 / API', color: 'bg-amber-50 text-amber-800' },
+  { name: 'Google Drive', tag: 'Clinic Cloud Archive', badge: 'Ready', color: 'bg-emerald-50 text-emerald-700' },
+  { name: 'Microsoft SharePoint', tag: 'Hospital Document Hub', badge: 'Ready', color: 'bg-[#F6EEEA] text-[#6E2B35]' },
 ]
 
 export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', onClose }) {
