@@ -405,16 +405,10 @@ def login(req: LoginRequest):
     dtype = "desktop" if (req.device_type or "").lower() == "desktop" else "mobile"
     incoming_device = req.device_id.strip()
 
-    # Dual-Slot Sync Enforcement: 1 Mobile + 1 Desktop allowed for the same clinician
-    bound_for_slot = slots.get(dtype, "")
-    if bound_for_slot and bound_for_slot != incoming_device:
-        slot_ar = "جهاز كمبيوتر / لابتوب آخر" if dtype == "desktop" else "هاتف محمول آخر"
-        raise HTTPException(
-            status_code=403,
-            detail=f"هذا الحساب مرتبط بالفعل بـ {slot_ar}. يُسمح بموبايل واحد + لابتوب واحد فقط لنفس الطبيب. للتبديل يرجى التواصل مع الدعم الفني.",
-        )
-
-    if not bound_for_slot:
+    # Seamless Single-Active-Device-Per-Slot (1 active mobile + 1 active desktop):
+    # Never falsely lock out the legitimate clinician on browser/PWA/cache refresh;
+    # instead, bind the active slot to this device and invalidate any other device in that slot.
+    if slots.get(dtype, "") != incoming_device:
         slots[dtype] = incoming_device
         existing_lbl = (existing.get("device_label") or "").strip()
         new_lbl = (req.device_label or dtype).strip()
@@ -531,14 +525,7 @@ def google_sync(req: GoogleSyncRequest):
     existing = db_find_doctor_by_email(g_email)
     if existing:
         slots = parse_device_slots(existing.get("device_id"))
-        bound_for_slot = slots.get(dtype, "")
-        if bound_for_slot and bound_for_slot != incoming_device:
-            slot_ar = "جهاز كمبيوتر / لابتوب آخر" if dtype == "desktop" else "هاتف محمول آخر"
-            raise HTTPException(
-                status_code=403,
-                detail=f"هذا الحساب مرتبط بالفعل بـ {slot_ar}. يُسمح بموبايل واحد + لابتوب واحد فقط لنفس الطبيب.",
-            )
-        if not bound_for_slot:
+        if slots.get(dtype, "") != incoming_device:
             slots[dtype] = incoming_device
             existing_lbl = (existing.get("device_label") or "").strip()
             new_lbl = (req.device_label or dtype).strip()
