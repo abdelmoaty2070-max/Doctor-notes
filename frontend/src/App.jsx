@@ -10,7 +10,7 @@ import {
   LogOut,
   MicVocal,
   Blocks,
-  Smartphone,
+  History,
   Monitor,
 } from 'lucide-react'
 import OnboardingFlow from './components/OnboardingFlow'
@@ -418,7 +418,6 @@ export default function App() {
           lang={lang}
           onToggleLang={toggleLang}
           onComplete={(docProfile) => setDoctor(docProfile)}
-          onPreviewMobile={() => setMobilePreviewOnDesktop(true)}
         />
       </>
     )
@@ -504,6 +503,7 @@ export default function App() {
 
   const navItems = [
     { id: 'scribe', label: t.navScribe, icon: AudioLines },
+    { id: 'history', label: lang === 'ar' ? 'السجل' : 'History', icon: History, badge: sessions.length },
     { id: 'evidence', label: t.navEvidence, icon: BookOpen },
     { id: 'tasks', label: t.navTasks, icon: CheckSquare, badge: tasks.filter((x) => !x.done).length },
     { id: 'patients', label: t.navPatients, icon: Users },
@@ -567,17 +567,8 @@ export default function App() {
           })}
         </div>
 
-        {/* Bottom Controls: Android App Simulator Toggle + EMR Integrations + Language + Logout */}
+        {/* Bottom Controls: EMR Integrations + Language + Logout */}
         <div className="flex md:flex-col items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMobilePreviewOnDesktop(true)}
-            title={lang === 'ar' ? 'معاينة شكل تطبيق الأندرويد / الجوال' : 'Preview Android Mobile App'}
-            className="p-2 rounded-xl bg-white hover:bg-[#F5ECE8] text-[#6E2B35] border border-[#DFC9BF] transition cursor-pointer shadow-2xs"
-          >
-            <Smartphone className="w-4 h-4" />
-          </button>
-
           <button
             type="button"
             onClick={() => setSettingsModalTab('emr')}
@@ -625,6 +616,78 @@ export default function App() {
             initialPatient={selectedPatient}
             onOpenPrivacy={() => setSettingsModalTab('privacy')}
           />
+        )}
+
+        {activeNav === 'history' && (
+          <div className="flex-1 bg-white rounded-3xl border border-[#DFC9BF]/80 shadow-xs p-6 flex flex-col min-h-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#EADCD5]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-[#F5ECE8] text-[#6E2B35] flex items-center justify-center">
+                  <History className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900">
+                    {lang === 'ar' ? 'سجل الجلسات والتقارير (History)' : 'Sessions History'}
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    {lang === 'ar'
+                      ? `إجمالي الجلسات المحفوظة والمتزامنة مع الجوال: ${sessions.length}`
+                      : `Total synced sessions across mobile & desktop: ${sessions.length}`}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveNav('scribe')}
+                className="px-4 py-2 rounded-xl bg-[#6E2B35] hover:bg-[#582029] text-white text-xs font-extrabold cursor-pointer"
+              >
+                {lang === 'ar' ? '+ جلسة جديدة' : '+ New Session'}
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto mt-4 space-y-3 pe-1">
+              {sessions.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-16">
+                  <History className="w-10 h-10 mb-2 opacity-40" />
+                  <p className="text-sm font-bold">
+                    {lang === 'ar' ? 'لا توجد جلسات مسجلة حتى الآن' : 'No recorded sessions yet'}
+                  </p>
+                </div>
+              ) : (
+                sessions.map((s) => (
+                  <div
+                    key={s.id}
+                    className="p-4 rounded-2xl bg-[#FCF9F6] border border-[#EADCD5] hover:border-[#6E2B35]/50 transition space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#6E2B35] text-white text-xs font-extrabold">
+                          {s.patient_name || s.patient_identifier || (lang === 'ar' ? 'حالة بدون كود' : 'Untitled')}
+                        </span>
+                        {s.specialty && (
+                          <span className="text-xs font-bold text-slate-600">{s.specialty}</span>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-semibold text-slate-400" dir="ltr">
+                        {s.created_at ? new Date(s.created_at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') : ''}
+                      </span>
+                    </div>
+                    {(s.soap?.clinical_summary || s.soap?.assessment || s.soap?.subjective) && (
+                      <p className="text-xs text-slate-700 leading-relaxed line-clamp-3">
+                        {s.soap?.clinical_summary || s.soap?.assessment || s.soap?.subjective}
+                      </p>
+                    )}
+                    {s.soap?.plan && (
+                      <p className="text-[11px] text-[#6E2B35] font-semibold line-clamp-2">
+                        {lang === 'ar' ? 'الخطة: ' : 'Plan: '}
+                        {s.soap.plan}
+                      </p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         )}
 
         {activeNav === 'evidence' && <EvidenceView doctor={doctor} lang={lang} />}
