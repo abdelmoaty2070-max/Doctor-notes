@@ -22,6 +22,7 @@ import {
   UserCheck,
   UserPlus,
   X,
+  History,
 } from 'lucide-react'
 import PatientSelectorModal from './PatientSelectorModal'
 
@@ -187,9 +188,29 @@ export default function MobileClinicalApp({
 
   const openExistingSession = (s) => {
     cleanupRecording()
-    setPatientId(s.patient_name || 'PT-101')
+    let parsedSoap = s?.soap || s?.soap_json || {}
+    if (typeof parsedSoap === 'string') {
+      try {
+        parsedSoap = JSON.parse(parsedSoap)
+      } catch {
+        parsedSoap = {}
+      }
+    }
+    const pCode = s.patient_name || s.patient_identifier || 'PT-101'
+    setPatientRecord({
+      id: s.patient_id || null,
+      identifier: pCode,
+      context_notes: s.context_notes || '',
+    })
+    setPatientId(pCode)
+    setContextNotes(s.context_notes || '')
     setDialect(s.dialect || 'المصرية')
-    setSoap({ ...EMPTY_SOAP, ...s.soap })
+    setSoap({
+      ...EMPTY_SOAP,
+      ...parsedSoap,
+      medications: Array.isArray(parsedSoap.medications) ? parsedSoap.medications : [],
+      follow_up_tasks: Array.isArray(parsedSoap.follow_up_tasks) ? parsedSoap.follow_up_tasks : [],
+    })
     setExtraDocs([])
     setSeconds(0)
     setError('')
@@ -1041,9 +1062,9 @@ export default function MobileClinicalApp({
   // ============================================================================
   return (
     <div className="min-h-screen bg-[#FCF9F6] flex flex-col justify-between pb-20 relative">
-      {bottomTab === 'scribe' ? (
+      {bottomTab === 'scribe' || bottomTab === 'history' ? (
         <div className="flex-1 px-5 pt-5">
-          {/* Top Utility Icons Pill matching Photo 6 */}
+          {/* Top Utility Icons Pill */}
           <div className="flex items-center justify-between mb-5">
             <img
               src="/logo.jpg"
@@ -1071,16 +1092,21 @@ export default function MobileClinicalApp({
             </div>
           </div>
 
-          {/* Large Clean "Sessions" Heading */}
+          {/* Large Clean Heading */}
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-4">
-            {isAr ? 'الجلسات' : 'Sessions'}
+            {bottomTab === 'history'
+              ? isAr
+                ? 'سجل الحالات (History)'
+                : 'Sessions History'
+              : isAr
+              ? 'الجلسات'
+              : 'Sessions'}
           </h1>
 
-          {searchOpen && (
+          {(searchOpen || bottomTab === 'history') && (
             <div className="mb-4">
               <input
                 type="text"
-                autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isAr ? 'بحث بكود المريض أو الملخص...' : 'Search by patient ID or summary...'}
@@ -1090,7 +1116,7 @@ export default function MobileClinicalApp({
           )}
 
           <p className="text-xs font-extrabold text-slate-500 mb-2.5">
-            {isAr ? 'اليوم' : 'Today'}
+            {isAr ? `إجمالي الجلسات المحفوظة (${filteredSessions.length})` : `Saved Sessions (${filteredSessions.length})`}
           </p>
 
           {filteredSessions.length === 0 ? (
@@ -1126,16 +1152,20 @@ export default function MobileClinicalApp({
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-extrabold text-slate-900 text-sm truncate">
-                      {s.patient_name || (isAr ? 'جلسة بدون كود' : 'Untitled Session')}
+                      {s.patient_name || s.patient_identifier || (isAr ? 'جلسة بدون كود' : 'Untitled Session')}
                     </h3>
                     <p className="text-xs text-slate-500 truncate mt-0.5">
-                      {s.soap?.clinical_summary || s.specialty}
+                      {s.soap?.clinical_summary || s.soap?.assessment || s.specialty}
                     </p>
-                    <span className="text-[11px] text-slate-400 mt-0.5 block">
-                      {new Date(s.created_at).toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                    <span className="text-[11px] text-slate-400 mt-0.5 block" dir="ltr">
+                      {s.created_at
+                        ? new Date(s.created_at).toLocaleString(isAr ? 'ar-EG' : 'en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : ''}
                     </span>
                   </div>
                 </button>
@@ -1160,15 +1190,15 @@ export default function MobileClinicalApp({
         </div>
       )}
 
-      {/* Clean 2-Item Bottom Navigation Bar matching Heidi Mobile (Scribe | Evidence) */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-6 py-2 grid grid-cols-2 gap-4">
+      {/* Clean 3-Item Bottom Navigation Bar (Scribe | History | Evidence) */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2 grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={() => setBottomTab('scribe')}
           className="flex flex-col items-center justify-center gap-1 cursor-pointer"
         >
           <div
-            className={`px-5 py-1.5 rounded-full transition ${
+            className={`px-4 py-1.5 rounded-full transition ${
               bottomTab === 'scribe'
                 ? 'bg-[#F1E5DF] text-[#6E2B35]'
                 : 'text-slate-500'
@@ -1187,11 +1217,39 @@ export default function MobileClinicalApp({
 
         <button
           type="button"
+          onClick={() => setBottomTab('history')}
+          className="relative flex flex-col items-center justify-center gap-1 cursor-pointer"
+        >
+          <div
+            className={`relative px-4 py-1.5 rounded-full transition ${
+              bottomTab === 'history'
+                ? 'bg-[#F1E5DF] text-[#6E2B35]'
+                : 'text-slate-500'
+            }`}
+          >
+            <History className="w-5 h-5" />
+            {sessions.length > 0 && (
+              <span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 rounded-full bg-[#6E2B35] text-white text-[9px] font-extrabold flex items-center justify-center">
+                {sessions.length}
+              </span>
+            )}
+          </div>
+          <span
+            className={`text-[11px] font-extrabold ${
+              bottomTab === 'history' ? 'text-[#6E2B35]' : 'text-slate-500'
+            }`}
+          >
+            {isAr ? 'السجل' : 'History'}
+          </span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setBottomTab('evidence')}
           className="flex flex-col items-center justify-center gap-1 cursor-pointer"
         >
           <div
-            className={`px-5 py-1.5 rounded-full transition ${
+            className={`px-4 py-1.5 rounded-full transition ${
               bottomTab === 'evidence'
                 ? 'bg-[#F1E5DF] text-[#6E2B35]'
                 : 'text-slate-500'
