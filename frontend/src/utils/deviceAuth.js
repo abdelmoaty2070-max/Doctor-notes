@@ -74,24 +74,10 @@ export function getDeviceIdentity() {
   const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
   const deviceType = isMobileUa ? 'mobile' : 'desktop'
 
-  // Hybrid signature: Hardware/GPU fingerprint + per-device install salt
-  // Prevents false collisions between two different doctors owning the exact same iPhone model!
-  const hwSignals = [
-    navigator.platform || '',
-    screen.width,
-    screen.height,
-    screen.colorDepth || 24,
-    Math.round((window.devicePixelRatio || 1) * 100),
-    navigator.hardwareConcurrency || 0,
-    navigator.deviceMemory || 0,
-    navigator.maxTouchPoints || 0,
-    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-    getGpuRenderer(),
-    deviceType,
-  ].join('|')
-
+  // Stable per-device install ID stored in localStorage: never changes on page refresh,
+  // browser zoom, screen rotation, or external monitor changes.
   const installSalt = getOrCreateInstallSalt()
-  const deviceId = `hw_${deviceType}_${fnv1aHash(hwSignals)}_${installSalt}`
+  const deviceId = `dev_${deviceType}_${installSalt}`
 
   let osLabel = 'Desktop'
   if (/Android/i.test(ua)) {
