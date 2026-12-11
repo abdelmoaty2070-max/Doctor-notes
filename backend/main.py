@@ -184,9 +184,9 @@ def validate_microphone_stream_bytes(data: bytes) -> bool:
 
 CANDIDATE_MODELS = [
     ("gemini-3.8-flash", True),
+    ("gemini-2.5-flash", False),
     ("gemini-3.6-flash", True),
     ("gemini-3.5-flash-lite", False),
-    ("gemini-2.5-flash", False),
     ("gemini-2.0-flash", False),
 ]
 
@@ -247,15 +247,14 @@ def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=28_
         client = genai.Client(api_key=api_key)
 
     start_ts = time.time()
+    last_err = None
     for model_name, use_low_thinking in CANDIDATE_MODELS:
-        if time.time() - start_ts > 50:
+        if time.time() - start_ts > 48:
             break
 
-        config_kwargs = {"temperature": 0.0}
+        config_kwargs = {}
         if json_mode:
             config_kwargs["response_mime_type"] = "application/json"
-            if schema is not None:
-                config_kwargs["response_schema"] = schema
 
         if use_low_thinking and hasattr(types, "ThinkingConfig"):
             try:
@@ -279,8 +278,9 @@ def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=28_
             if res and getattr(res, "text", None):
                 return res.text
         except Exception as err:
+            last_err = err
             err_str = str(err)
-            if "thinking" in err_str.lower() or "INVALID_ARGUMENT" in err_str:
+            if "thinking" in err_str.lower() or "INVALID_ARGUMENT" in err_str or "400" in err_str:
                 try:
                     plain_cfg = types.GenerateContentConfig(
                         response_mime_type="application/json" if json_mode else "text/plain"
@@ -292,10 +292,10 @@ def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=28_
                     )
                     if res and getattr(res, "text", None):
                         return res.text
-                except Exception:
-                    pass
+                except Exception as retry_err:
+                    last_err = retry_err
             continue
-    raise RuntimeError("الخادم المؤقت مشغول حالياً بمعالجة طلب آخر")
+    raise RuntimeError(f"تعذر معالجة الصوت مؤقتاً ({str(last_err)[:80] if last_err else 'timeout'})")
 
 
 def parse_soap_json(raw_text: str) -> dict:
@@ -680,7 +680,7 @@ async def process_audio(
 
     mime_type = normalize_audio_mime(audio.content_type, audio.filename)
     audio_size_mb = len(audio_bytes) / (1024 * 1024)
-    timeout_ms = 45_000 if audio_size_mb > 0.8 else 28_000
+    timeout_ms = 30_000 if audio_size_mb > 0.8 else 20_000
 
     try:
         from google.genai import types
