@@ -361,6 +361,51 @@ def health():
 
 
 ADMIN_SECRET = (os.getenv("ADMIN_PASSWORD") or "Saeed2026!").strip()
+SESSION_SIGNING_KEY = (
+    os.getenv("SESSION_SECRET")
+    or os.getenv("GOOGLE_CLIENT_SECRET")
+    or ADMIN_SECRET
+).encode("utf-8")
+
+
+def create_session_token(email: str, name: str) -> str:
+    import base64 as _b64
+    import hashlib as _hl
+    import hmac as _hmac
+    import time as _time
+
+    payload = json.dumps(
+        {"email": (email or "").strip().lower(), "name": (name or "").strip(), "iat": int(_time.time())},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    p_b64 = _b64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+    sig = _hmac.new(SESSION_SIGNING_KEY, p_b64.encode("ascii"), _hl.sha256).digest()
+    s_b64 = _b64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
+    return f"{p_b64}.{s_b64}"
+
+
+def verify_session_token_from_request(request: Request) -> Optional[dict]:
+    import base64 as _b64
+    import hashlib as _hl
+    import hmac as _hmac
+
+    auth = (request.headers.get("authorization") or "").strip()
+    if not auth.lower().startswith("bearer "):
+        return None
+    token = auth[7:].strip()
+    if "." not in token:
+        raise HTTPException(status_code=401, detail="جلسة غير صالحة، يرجى إعادة تسجيل الدخول.")
+    p_b64, s_b64 = token.split(".", 1)
+    expected_sig = _hmac.new(SESSION_SIGNING_KEY, p_b64.encode("ascii"), _hl.sha256).digest()
+    expected_b64 = _b64.urlsafe_b64encode(expected_sig).decode("ascii").rstrip("=")
+    if not _hmac.compare_digest(s_b64, expected_b64):
+        raise HTTPException(status_code=401, detail="توقيع الجلسة غير صالح، يرجى إعادة تسجيل الدخول.")
+    try:
+        padded = p_b64 + "=" * (-len(p_b64) % 4)
+        return json.loads(_b64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=401, detail="تعذر قراءة بيانات الجلسة.")
 
 
 @app.post("/api/auth/register")
@@ -533,7 +578,9 @@ def google_sync(req: GoogleSyncRequest):
             db_update_doctor_login(g_email, device_id=dump_device_slots(slots), device_label=combined_lbl)
         else:
             db_update_doctor_login(g_email)
-        return {"status": "authenticated", "doctor": _public_doctor_dict(existing)}
+        pub_doc = _public_doctor_dict(existing)
+        pub_doc["session_token"] = create_session_token(pub_doc.get("email", g_email), pub_doc.get("name", g_name))
+        return {"status": "authenticated", "doctor": pub_doc}
 
     # New Google user: if phone & specialty not provided yet, ask frontend to collect them once
     if not (req.phone or "").strip() or not (req.specialty or "").strip():
@@ -825,23 +872,29 @@ def save_session(req: SaveSessionRequest):
 
 
 @app.get("/api/sessions")
-def list_sessions(doctor_name: Optional[str] = None):
-    if not (doctor_name or "").strip():
+def list_sessions(request: Request, doctor_name: Optional[str] = None):
+    claims = verify_session_token_from_request(request)
+    effective_name = (claims.get("name") if claims else doctor_name) or ""
+    if not effective_name.strip():
         return {"sessions": []}
-    return {"sessions": db_list_sessions(doctor_name=doctor_name)}
+    return {"sessions": db_list_sessions(doctor_name=effective_name)}
 
 
 @app.get("/api/patients")
-def list_patients(doctor_name: Optional[str] = None):
-    if not (doctor_name or "").strip():
+def list_patients(request: Request, doctor_name: Optional[str] = None):
+    claims = verify_session_token_from_request(request)
+    effective_name = (claims.get("name") if claims else doctor_name) or ""
+    if not effective_name.strip():
         return {"patients": []}
-    return {"patients": db_list_patients(doctor_name=doctor_name)}
+    return {"patients": db_list_patients(doctor_name=effective_name)}
 
 
 @app.post("/api/patients")
-def create_patient(req: PatientCreateRequest):
+def create_patient(request: Request, req: PatientCreateRequest):
+    claims = verify_session_token_from_request(request)
     ident = (req.identifier or req.name or "").strip()
     if not ident:
         raise HTTPException(status_code=400, detail="يرجى إدخال كود الحالة المرجعي")
     ctx = (req.context_notes or req.notes or "").strip()
-    return db_upsert_patient(identifier=ident, context_notes=ctx, doctor_name=req.doctor_name or "")
+    effective_doc = (claims.get("name") if claims else (req.doctor_name or "")) or ""
+    return db_upsert_patient(identifier=ident, context_notes=ctx, doctor_name=effective_doc)

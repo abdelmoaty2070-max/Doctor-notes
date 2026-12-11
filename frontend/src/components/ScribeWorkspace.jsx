@@ -83,6 +83,7 @@ export default function ScribeWorkspace({
   pendingTemplate,
   clearPendingTemplate,
   initialPatient,
+  initialSession,
   onOpenPrivacy,
 }) {
   const isAr = lang === 'ar'
@@ -138,6 +139,12 @@ export default function ScribeWorkspace({
   }, [initialPatient])
 
   useEffect(() => {
+    if (initialSession?.id) {
+      openSavedSession(initialSession)
+    }
+  }, [initialSession])
+
+  useEffect(() => {
     if (pendingTemplate) {
       if (hasOutput) {
         handleGenerateDocFromTemplate(pendingTemplate)
@@ -188,10 +195,23 @@ export default function ScribeWorkspace({
 
   const loadSavedSession = (s) => {
     cleanupAudio()
+    let parsedSoap = s?.soap || s?.soap_json || {}
+    if (typeof parsedSoap === 'string') {
+      try {
+        parsedSoap = JSON.parse(parsedSoap)
+      } catch {
+        parsedSoap = {}
+      }
+    }
     setActiveSessionId(s.id)
-    setPatientName(s.patient_name || '')
+    setPatientName(s.patient_name || s.patient_identifier || '')
     setDialect(s.dialect || 'المصرية')
-    setSoap({ ...EMPTY_SOAP, ...s.soap })
+    setSoap({
+      ...EMPTY_SOAP,
+      ...parsedSoap,
+      medications: Array.isArray(parsedSoap.medications) ? parsedSoap.medications : [],
+      follow_up_tasks: Array.isArray(parsedSoap.follow_up_tasks) ? parsedSoap.follow_up_tasks : [],
+    })
     setHasOutput(true)
     setExtraDocs([])
     setActiveTab('soap')

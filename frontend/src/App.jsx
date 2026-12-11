@@ -101,20 +101,30 @@ export default function App() {
   const [templates, setTemplates] = useState(DEFAULT_TEMPLATES)
   const [pendingTemplate, setPendingTemplate] = useState(null)
   const [selectedPatient, setSelectedPatient] = useState(null)
-  const [tasks, setTasks] = useState([
-    {
-      id: 1,
-      text: 'مراجعة نتائج رسم القلب بالمجهود والإيكو',
-      patient: 'PT-1042',
-      done: false,
-    },
-    {
-      id: 2,
-      text: 'متابعة تحليل الدهون الثلاثية والسكر التراكمي HbA1c',
-      patient: 'PT-1042',
-      done: false,
-    },
-  ])
+  const [selectedSession, setSelectedSession] = useState(null)
+  const [tasks, setTasks] = useState([])
+
+  useEffect(() => {
+    if (!doctor?.email) {
+      setTasks([])
+      return
+    }
+    try {
+      const savedTasks = localStorage.getItem(`cs_tasks_${doctor.email}`)
+      setTasks(savedTasks ? JSON.parse(savedTasks) : [])
+    } catch {
+      setTasks([])
+    }
+  }, [doctor?.email])
+
+  useEffect(() => {
+    if (!doctor?.email) return
+    try {
+      localStorage.setItem(`cs_tasks_${doctor.email}`, JSON.stringify(tasks))
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [tasks, doctor?.email])
 
   useEffect(() => {
     const onResize = () => setIsMobileViewport(window.innerWidth < 768)
@@ -140,12 +150,16 @@ export default function App() {
       if (!force && now - lastSyncTs < 30_000) return
       lastSyncTs = now
 
-      fetch(`/api/sessions?doctor_name=${docQuery}`)
+      const authHeaders = doctor.session_token
+        ? { Authorization: `Bearer ${doctor.session_token}` }
+        : {}
+
+      fetch(`/api/sessions?doctor_name=${docQuery}`, { headers: authHeaders })
         .then((r) => (r.ok ? r.json() : { sessions: [] }))
         .then((d) => setSessions(d.sessions || []))
         .catch(() => {})
 
-      fetch(`/api/patients?doctor_name=${docQuery}`)
+      fetch(`/api/patients?doctor_name=${docQuery}`, { headers: authHeaders })
         .then((r) => (r.ok ? r.json() : { patients: [] }))
         .then((d) => setPatients(d.patients || []))
         .catch(() => {})
@@ -614,6 +628,7 @@ export default function App() {
             pendingTemplate={pendingTemplate}
             clearPendingTemplate={() => setPendingTemplate(null)}
             initialPatient={selectedPatient}
+            initialSession={selectedSession}
             onOpenPrivacy={() => setSettingsModalTab('privacy')}
           />
         )}
@@ -655,9 +670,14 @@ export default function App() {
                 </div>
               ) : (
                 sessions.map((s) => (
-                  <div
+                  <button
                     key={s.id}
-                    className="p-4 rounded-2xl bg-[#FCF9F6] border border-[#EADCD5] hover:border-[#6E2B35]/50 transition space-y-2"
+                    type="button"
+                    onClick={() => {
+                      setSelectedSession({ ...s, ts: Date.now() })
+                      setActiveNav('scribe')
+                    }}
+                    className="w-full text-start p-4 rounded-2xl bg-[#FCF9F6] border border-[#EADCD5] hover:border-[#6E2B35] hover:bg-[#FAF3EE] transition space-y-2 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
@@ -683,7 +703,7 @@ export default function App() {
                         {s.soap.plan}
                       </p>
                     )}
-                  </div>
+                  </button>
                 ))
               )}
             </div>
