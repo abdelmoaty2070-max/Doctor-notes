@@ -23,7 +23,8 @@ import { getDeviceIdentity, startGoogleOAuthLogin } from '../utils/deviceAuth'
 
 export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
   const isAr = lang === 'ar'
-  const [slide, setSlide] = useState(0)
+  // Show clean direct Google Sign-in immediately on mobile (no repetitive 4-slide carousel)
+  const [slide, setSlide] = useState(4)
   const [authMode, setAuthMode] = useState('register') // 'register' | 'login'
   const [doctorName, setDoctorName] = useState('')
   const [email, setEmail] = useState('')
@@ -201,17 +202,17 @@ export function MobileWalkthrough({ lang, onToggleLang, onFinish }) {
         </div>
       ) : (
         <div className="relative z-10 my-auto py-6 max-w-md mx-auto w-full text-center">
-          <div className="w-16 h-16 rounded-3xl bg-[#F1E5DF] text-[#6E2B35] flex items-center justify-center mx-auto mb-6 shadow-sm">
-            <Lock className="w-8 h-8" />
+          <div className="w-24 h-24 rounded-full overflow-hidden mx-auto mb-5 shadow-lg border-2 border-[#DFC9BF]">
+            <img src="/logo.jpg" alt="Doctor Notes" className="w-full h-full object-cover" />
           </div>
 
           <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">
-            {isAr ? 'دخول سريع وآمن للعيادة' : 'Sign in quickly and securely'}
+            {isAr ? 'ركّز مع مريضك، واترك كتابة التقارير علينا' : 'Focus on your patient, leave the notes to us'}
           </h1>
           <p className="text-sm text-slate-500 mt-3 mb-8 leading-relaxed px-2">
             {isAr
-              ? 'سجّل دخولك بلمسة واحدة بحساب Google لربط هاتفك بلابتوب العيادة والبدء فوراً.'
-              : 'Sign in with one tap using Google to sync your phone and clinic laptop.'}
+              ? 'حوّل حوار العيادة الصوتي باللهجات العربية إلى تقرير SOAP طبي احترافي وروشتة جاهزة للطباعة خلال ثوانٍ.'
+              : 'Turn natural clinical consultations into structured SOAP notes and prescriptions in seconds.'}
           </p>
 
           <button

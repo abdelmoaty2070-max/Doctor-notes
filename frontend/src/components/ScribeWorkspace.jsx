@@ -335,6 +335,35 @@ export default function ScribeWorkspace({
       setSaved(false)
       setStatus('idle')
 
+      // Auto-save to Supabase immediately so the Mobile app sees Desktop sessions right away!
+      fetch('/api/sessions/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          doctor_name: doctor.name,
+          specialty: doctor.specialty,
+          dialect,
+          patient_id: patientRecord?.id || null,
+          patient_name: resolvedPatient,
+          context_notes: contextNotes,
+          soap: data.soap,
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((savedRes) => {
+          setSaved(true)
+          onSessionSaved({
+            id: savedRes.id || Date.now(),
+            doctor_name: doctor.name,
+            specialty: doctor.specialty,
+            dialect,
+            patient_name: resolvedPatient,
+            soap: data.soap,
+            created_at: savedRes.created_at || new Date().toISOString(),
+          })
+        })
+        .catch(() => {})
+
       if (data.soap?.follow_up_tasks?.length) {
         onTasksExtracted(data.soap.follow_up_tasks, resolvedPatient)
       }
