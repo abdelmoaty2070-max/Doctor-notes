@@ -593,7 +593,7 @@ export function SettingsIntegrationsModal({ doctor, lang, initialTab = 'emr', on
               <div className="p-5 rounded-2xl bg-[#F5ECE8]/80 border border-[#DFC9BF] space-y-2">
                 <div className="flex items-center gap-2 text-emerald-700 font-extrabold text-xs">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>محرك ذكاء اصطناعي على لاب توب سعيد العراقي — متصل ونشط</span>
+                  <span>{isAr ? 'محرك التوثيق الطبي الذكي — متصل ونشط' : 'Doctor Notes AI Engine — Online & Active'}</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {isAr

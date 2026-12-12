@@ -838,7 +838,7 @@ export default function MobileClinicalApp({
                     {isAr ? 'جاري تحليل الحوار الطبي...' : 'Analysing transcript...'}
                   </p>
                   <p className="text-[11px] font-semibold text-slate-500">
-                    محرك ذكاء اصطناعي على لاب توب سعيد العراقي
+                    {isAr ? 'محرك التوثيق الطبي الذكي' : 'Doctor Notes AI Engine'}
                   </p>
                 </div>
               ) : resultTab === 'transcript' ? (

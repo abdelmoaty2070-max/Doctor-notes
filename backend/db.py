@@ -652,9 +652,9 @@ def db_list_sessions(doctor_name: Optional[str] = None) -> List[Dict[str, Any]]:
     url, key = get_supabase_config()
     if url and key:
         try:
-            params = {"select": "*", "order": "id.desc", "limit": "40"}
+            params = {"select": "*", "order": "id.desc", "limit": "100"}
             if clean_doc:
-                params["doctor_name"] = f"eq.{clean_doc}"
+                params["doctor_name"] = f"ilike.{clean_doc}"
             with httpx.Client(timeout=8.0) as client:
                 r = client.get(
                     f"{url}/rest/v1/sessions",

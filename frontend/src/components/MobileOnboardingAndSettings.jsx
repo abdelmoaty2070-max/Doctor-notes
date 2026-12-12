@@ -476,7 +476,7 @@ export function MobileSettingsScreen({
                     {isAr ? 'محرك المعالجة' : 'Scribe Engine'}
                   </p>
                   <p className="text-xs text-slate-500">
-                    محرك ذكاء اصطناعي على لاب توب سعيد العراقي
+                    {isAr ? 'محرك التوثيق الطبي الذكي' : 'Doctor Notes AI Engine'}
                   </p>
                 </div>
               </div>

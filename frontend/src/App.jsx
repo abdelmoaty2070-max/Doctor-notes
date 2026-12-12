@@ -107,6 +107,7 @@ export default function App() {
   useEffect(() => {
     if (!doctor?.email) {
       setTasks([])
+      setSessions([])
       return
     }
     try {
@@ -115,6 +116,13 @@ export default function App() {
     } catch {
       setTasks([])
     }
+    try {
+      const cachedSessions = localStorage.getItem(`cs_sessions_${doctor.email || doctor.name}`)
+      if (cachedSessions) {
+        const parsed = JSON.parse(cachedSessions)
+        if (Array.isArray(parsed) && parsed.length > 0) setSessions(parsed)
+      }
+    } catch {}
   }, [doctor?.email])
 
   useEffect(() => {
@@ -155,13 +163,24 @@ export default function App() {
         : {}
 
       fetch(`/api/sessions?doctor_name=${docQuery}`, { headers: authHeaders })
-        .then((r) => (r.ok ? r.json() : { sessions: [] }))
-        .then((d) => setSessions(d.sessions || []))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && Array.isArray(d.sessions)) {
+            setSessions(d.sessions)
+            try {
+              localStorage.setItem(`cs_sessions_${doctor.email || doctor.name}`, JSON.stringify(d.sessions))
+            } catch {}
+          }
+        })
         .catch(() => {})
 
       fetch(`/api/patients?doctor_name=${docQuery}`, { headers: authHeaders })
-        .then((r) => (r.ok ? r.json() : { patients: [] }))
-        .then((d) => setPatients(d.patients || []))
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && Array.isArray(d.patients)) {
+            setPatients(d.patients)
+          }
+        })
         .catch(() => {})
     }
 
