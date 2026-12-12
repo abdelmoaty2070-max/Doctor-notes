@@ -183,11 +183,9 @@ def validate_microphone_stream_bytes(data: bytes) -> bool:
 
 
 CANDIDATE_MODELS = [
-    ("gemini-3.8-flash", True),
-    ("gemini-2.5-flash", False),
-    ("gemini-3.6-flash", True),
-    ("gemini-3.5-flash-lite", False),
-    ("gemini-2.0-flash", False),
+    ("gemini-2.5-flash", "zero"),
+    ("gemini-2.0-flash", "none"),
+    ("gemini-2.5-flash-lite", "zero"),
 ]
 
 
@@ -232,8 +230,8 @@ def sanitize_public_error(text: str) -> str:
     return cleaned
 
 
-def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=28_000) -> Optional[str]:
-    """Unified fast multi-model helper with low thinking latency and automatic fallback."""
+def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=42_000) -> Optional[str]:
+    """Unified fast multi-model helper with zero-thinking fast path and automatic fallback."""
     api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
     if not api_key or api_key == "your_gemini_api_key_here":
         return None
@@ -248,17 +246,17 @@ def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=28_
 
     start_ts = time.time()
     last_err = None
-    for model_name, use_low_thinking in CANDIDATE_MODELS:
-        if time.time() - start_ts > 48:
+    for model_name, thinking_mode in CANDIDATE_MODELS:
+        if time.time() - start_ts > 52:
             break
 
         config_kwargs = {}
         if json_mode:
             config_kwargs["response_mime_type"] = "application/json"
 
-        if use_low_thinking and hasattr(types, "ThinkingConfig"):
+        if thinking_mode == "zero" and hasattr(types, "ThinkingConfig"):
             try:
-                config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_level="low")
+                config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
             except Exception:
                 pass
 
