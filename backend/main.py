@@ -184,8 +184,8 @@ def validate_microphone_stream_bytes(data: bytes) -> bool:
 
 CANDIDATE_MODELS = [
     ("gemini-2.5-flash", "zero"),
-    ("gemini-2.0-flash", "none"),
-    ("gemini-2.5-flash-lite", "zero"),
+    ("gemini-3-flash-preview", "low"),
+    ("gemini-2.5-flash", "none"),
 ]
 
 
@@ -257,6 +257,11 @@ def run_engine_generation(contents, schema=None, json_mode=False, timeout_ms=42_
         if thinking_mode == "zero" and hasattr(types, "ThinkingConfig"):
             try:
                 config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+            except Exception:
+                pass
+        elif thinking_mode == "low" and hasattr(types, "ThinkingConfig"):
+            try:
+                config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_level="low")
             except Exception:
                 pass
 
