@@ -179,6 +179,15 @@ export default function App() {
   const [voiceStatus, setVoiceStatus] = useState("connected"); // "disconnected" | "connected"
   const [copiedForward, setCopiedForward] = useState(false);
 
+  const clinic = clinics.find((c) => c.id === activeClinicId) || clinics[0];
+  const clinicAppointments = appointments.filter((a) => a.clinic_id === clinic.id);
+  const clinicAlerts = alerts.filter((a) => a.clinic_id === clinic.id);
+  const unreadAlerts = clinicAlerts.filter((a) => !a.is_read).length;
+  const urgentCount = clinicAppointments.filter((a) => a.urgency === "urgent").length;
+  const whatsappCount = clinicAppointments.filter((a) => a.channel === "whatsapp").length;
+  const voiceCount = clinicAppointments.filter((a) => a.channel === "voice").length;
+  const estimatedRevenue = clinicAppointments.length * clinic.consultation_fee;
+
   const fetchRealWhatsAppQR = async (silent = false) => {
     if (!silent) {
       setWaStatus("loading");
@@ -214,15 +223,6 @@ export default function App() {
     }, 3000);
     return () => clearInterval(id);
   }, [clinic.slug, waStatus]);
-
-  const clinic = clinics.find((c) => c.id === activeClinicId) || clinics[0];
-  const clinicAppointments = appointments.filter((a) => a.clinic_id === clinic.id);
-  const clinicAlerts = alerts.filter((a) => a.clinic_id === clinic.id);
-  const unreadAlerts = clinicAlerts.filter((a) => !a.is_read).length;
-  const urgentCount = clinicAppointments.filter((a) => a.urgency === "urgent").length;
-  const whatsappCount = clinicAppointments.filter((a) => a.channel === "whatsapp").length;
-  const voiceCount = clinicAppointments.filter((a) => a.channel === "voice").length;
-  const estimatedRevenue = clinicAppointments.length * clinic.consultation_fee;
 
   useEffect(() => {
     // Handle Google OAuth return hash from clinicalsteps.com
@@ -349,9 +349,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Navbar */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-500/20">
@@ -359,21 +359,21 @@ export default function App() {
             </div>
             <div>
               <h1 className="font-bold text-base tracking-tight">ClinicDesk AI</h1>
-              <p className="text-xs text-slate-400">WhatsApp & Voice Secretary SaaS • clinicalsteps.com</p>
+              <p className="text-xs text-slate-500">WhatsApp & Voice Secretary SaaS • clinicalsteps.com</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             {/* Multi-Tenant Clinic Switcher */}
-            <div className="hidden md:flex items-center gap-2 bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-1.5">
-              <Building2 className="w-4 h-4 text-emerald-400" />
+            <div className="hidden md:flex items-center gap-2 bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5">
+              <Building2 className="w-4 h-4 text-emerald-600" />
               <select
                 value={activeClinicId}
                 onChange={(e) => setActiveClinicId(Number(e.target.value))}
                 className="bg-transparent text-sm font-medium focus:outline-none cursor-pointer"
               >
                 {clinics.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-slate-900">
+                  <option key={c.id} value={c.id} className="bg-white shadow-sm">
                     {c.doctor_name} ({c.specialty})
                   </option>
                 ))}
@@ -382,8 +382,8 @@ export default function App() {
 
             {doctorUser ? (
               <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-1.5 text-sm">
-                <UserCheck className="w-4 h-4 text-emerald-400" />
-                <span className="text-emerald-200 font-medium">{doctorUser.name}</span>
+                <UserCheck className="w-4 h-4 text-emerald-600" />
+                <span className="text-emerald-800 font-medium">{doctorUser.name}</span>
               </div>
             ) : (
               <a
@@ -400,14 +400,14 @@ export default function App() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Hero Banner */}
-        <section className="rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-white via-emerald-50/40 to-cyan-50/50 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 mb-2">
+            <div className="inline-flex items-center gap-2 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 mb-2">
               <ShieldCheck className="w-3.5 h-3.5" />
               Active AI Secretary: {clinic.secretary_name} (WhatsApp + Voice)
             </div>
             <h2 className="text-2xl font-bold">{clinic.clinic_name}</h2>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               {clinic.doctor_name} • {clinic.specialty} • {clinic.working_hours}
             </p>
           </div>
@@ -421,14 +421,14 @@ export default function App() {
             </button>
             <button
               onClick={() => setActiveTab("simulator")}
-              className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-medium px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-900 font-medium px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />
               Test Live AI Secretary
             </button>
             <button
               onClick={() => setActiveTab("report")}
-              className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-medium px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-900 font-medium px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
               <BarChart3 className="w-4 h-4" />
               Daily Doctor Report
@@ -438,50 +438,50 @@ export default function App() {
 
         {/* KPI Cards */}
         <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-slate-500 text-xs">
               <span>Today's Bookings</span>
-              <Calendar className="w-4 h-4 text-cyan-400" />
+              <Calendar className="w-4 h-4 text-cyan-600" />
             </div>
             <div className="text-2xl font-bold mt-2">{clinicAppointments.length}</div>
-            <div className="text-xs text-slate-400 mt-1">Synced live</div>
+            <div className="text-xs text-slate-500 mt-1">Synced live</div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-slate-500 text-xs">
               <span>WhatsApp Bookings</span>
-              <MessageSquare className="w-4 h-4 text-emerald-400" />
+              <MessageSquare className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="text-2xl font-bold mt-2">{whatsappCount}</div>
-            <div className="text-xs text-emerald-400 mt-1">Auto-replied 24/7</div>
+            <div className="text-xs text-emerald-600 mt-1">Auto-replied 24/7</div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-slate-500 text-xs">
               <span>Voice AI Bookings</span>
-              <Phone className="w-4 h-4 text-violet-400" />
+              <Phone className="w-4 h-4 text-violet-600" />
             </div>
             <div className="text-2xl font-bold mt-2">{voiceCount}</div>
-            <div className="text-xs text-violet-400 mt-1">Powered by Sarah Voice</div>
+            <div className="text-xs text-violet-600 mt-1">Powered by Sarah Voice</div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-4">
+            <div className="flex items-center justify-between text-slate-500 text-xs">
               <span>Urgent Escalations</span>
-              <AlertTriangle className="w-4 h-4 text-rose-400" />
+              <AlertTriangle className="w-4 h-4 text-rose-600" />
             </div>
-            <div className="text-2xl font-bold mt-2 text-rose-400">{urgentCount}</div>
-            <div className="text-xs text-slate-400 mt-1">{unreadAlerts} unread alerts</div>
+            <div className="text-2xl font-bold mt-2 text-rose-600">{urgentCount}</div>
+            <div className="text-xs text-slate-500 mt-1">{unreadAlerts} unread alerts</div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 col-span-2 lg:col-span-1">
-            <div className="flex items-center justify-between text-slate-400 text-xs">
+          <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-4 col-span-2 lg:col-span-1">
+            <div className="flex items-center justify-between text-slate-500 text-xs">
               <span>Est. Revenue</span>
-              <DollarSign className="w-4 h-4 text-amber-400" />
+              <DollarSign className="w-4 h-4 text-amber-600" />
             </div>
             <div className="text-2xl font-bold mt-2">{estimatedRevenue.toLocaleString()} EGP</div>
-            <div className="text-xs text-amber-400 mt-1">~{(clinicAppointments.length * 0.25).toFixed(1)}h saved today</div>
+            <div className="text-xs text-amber-600 mt-1">~{(clinicAppointments.length * 0.25).toFixed(1)}h saved today</div>
           </div>
         </section>
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
           {[
             { id: "overview", label: "Schedule & Appointments", icon: Calendar },
             { id: "connect", label: "Connect WhatsApp & Phone", icon: Phone },
@@ -499,7 +499,7 @@ export default function App() {
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${
                   active
                     ? "bg-emerald-500 text-slate-950"
-                    : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"
+                    : "bg-white shadow-sm text-slate-700 border border-slate-200 hover:bg-slate-100"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -511,14 +511,14 @@ export default function App() {
 
         {/* Tab Content */}
         {activeTab === "overview" && (
-          <section className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+          <section className="bg-white shadow-sm border border-slate-200 rounded-2xl overflow-hidden">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between">
               <h3 className="font-semibold">Today's Patient Schedule</h3>
-              <span className="text-xs text-slate-400">{TODAY}</span>
+              <span className="text-xs text-slate-500">{TODAY}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-950/60 text-slate-400 text-xs uppercase">
+                <thead className="bg-slate-100/80 text-slate-500 text-xs uppercase">
                   <tr>
                     <th className="px-4 py-3">Time</th>
                     <th className="px-4 py-3">Patient</th>
@@ -528,25 +528,25 @@ export default function App() {
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-slate-200">
                   {clinicAppointments.map((appt) => (
-                    <tr key={appt.id} className="hover:bg-slate-800/40">
+                    <tr key={appt.id} className="hover:bg-slate-50">
                       <td className="px-4 py-3 font-medium whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                          <Clock className="w-3.5 h-3.5 text-cyan-600" />
                           {appt.appointment_time}
                         </div>
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-medium">{appt.patient_name}</div>
-                        <div className="text-xs text-slate-400">{appt.patient_phone}</div>
+                        <div className="text-xs text-slate-500">{appt.patient_phone}</div>
                       </td>
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
                             appt.channel === "voice"
-                              ? "bg-violet-500/15 text-violet-300"
-                              : "bg-emerald-500/15 text-emerald-300"
+                              ? "bg-violet-500/15 text-violet-700"
+                              : "bg-emerald-500/15 text-emerald-700"
                           }`}
                         >
                           {appt.channel === "voice" ? <Phone className="w-3 h-3" /> : <MessageSquare className="w-3 h-3" />}
@@ -557,16 +557,16 @@ export default function App() {
                         <span
                           className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                             appt.urgency === "urgent"
-                              ? "bg-rose-500/20 text-rose-300"
-                              : "bg-slate-800 text-slate-300"
+                              ? "bg-rose-500/20 text-rose-700"
+                              : "bg-slate-100 text-slate-700"
                           }`}
                         >
                           {appt.visit_type}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-300 max-w-xs truncate">{appt.complaint_summary}</td>
+                      <td className="px-4 py-3 text-slate-700 max-w-xs truncate">{appt.complaint_summary}</td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-xs text-emerald-600">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {appt.status}
                         </span>
@@ -582,24 +582,24 @@ export default function App() {
         {activeTab === "connect" && (
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* WhatsApp Connection Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+            <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-6 space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                    <MessageSquare className="w-5 h-5 text-emerald-400" />
+                    <MessageSquare className="w-5 h-5 text-emerald-600" />
                   </div>
                   <div>
                     <h3 className="font-bold text-lg">1. Connect WhatsApp</h3>
-                    <p className="text-xs text-slate-400">Let {clinic.secretary_name} reply to patients & book slots 24/7</p>
+                    <p className="text-xs text-slate-500">Let {clinic.secretary_name} reply to patients & book slots 24/7</p>
                   </div>
                 </div>
                 <span
                   className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                     waStatus === "connected"
-                      ? "bg-emerald-500/20 text-emerald-300"
+                      ? "bg-emerald-500/20 text-emerald-700"
                       : waStatus === "waiting_qr"
-                      ? "bg-amber-500/20 text-amber-300"
-                      : "bg-slate-800 text-slate-400"
+                      ? "bg-amber-500/20 text-amber-700"
+                      : "bg-slate-100 text-slate-500"
                   }`}
                 >
                   {waStatus === "connected" ? "Connected" : waStatus === "waiting_qr" ? "Ready to Scan QR" : "Not Connected"}
@@ -607,41 +607,41 @@ export default function App() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 font-medium">Doctor's Clinic WhatsApp Number</label>
+                <label className="text-xs text-slate-500 font-medium">Doctor's Clinic WhatsApp Number</label>
                 <input
                   value={waNumberInput}
                   onChange={(e) => setWaNumberInput(e.target.value)}
                   placeholder="+20 100 555 0199"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-                <p className="text-xs font-semibold text-slate-300">How Dr. Sayed connects in 30 seconds:</p>
-                <ol className="text-xs text-slate-400 space-y-1.5 list-decimal list-inside">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <p className="text-xs font-semibold text-slate-700">How Dr. Sayed connects in 30 seconds:</p>
+                <ol className="text-xs text-slate-500 space-y-1.5 list-decimal list-inside">
                   <li>Open WhatsApp on your clinic phone</li>
-                  <li>Go to <span className="text-slate-200 font-medium">Settings → Linked Devices → Link a Device</span></li>
+                  <li>Go to <span className="text-slate-800 font-medium">Settings → Linked Devices → Link a Device</span></li>
                   <li>Scan the QR code below</li>
                 </ol>
 
-                <div className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-900/60 p-5 text-center">
+                <div className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center">
                   {waStatus === "connected" ? (
                     <div className="space-y-2">
-                      <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-                      <p className="text-sm font-semibold text-emerald-300">WhatsApp is Live & Syncing!</p>
-                      <p className="text-xs text-slate-400">Number: {waNumberInput}</p>
+                      <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+                      <p className="text-sm font-semibold text-emerald-700">WhatsApp is Live & Syncing!</p>
+                      <p className="text-xs text-slate-500">Number: {waNumberInput}</p>
                     </div>
                   ) : waQrDataUrl ? (
                     <div className="space-y-2">
                       <img src={waQrDataUrl} alt="Real WhatsApp QR Code" className="w-48 h-48 mx-auto rounded-xl bg-white p-2" />
-                      <p className="text-xs text-emerald-300 font-medium">Real QR Code — Scan from Linked Devices</p>
+                      <p className="text-xs text-emerald-700 font-medium">Real QR Code — Scan from Linked Devices</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <p className="text-xs text-slate-300 font-medium">
+                      <p className="text-xs text-slate-700 font-medium">
                         {waStatus === "loading" ? "Generating real WhatsApp QR code..." : "Click below to generate a live WhatsApp QR code"}
                       </p>
-                      {waError && <p className="text-[11px] text-amber-300">{waError}</p>}
+                      {waError && <p className="text-[11px] text-amber-700">{waError}</p>}
                     </div>
                   )}
                 </div>
@@ -659,22 +659,22 @@ export default function App() {
             </div>
 
             {/* Voice / Call Number Connection Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+            <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-6 space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center">
-                    <Phone className="w-5 h-5 text-violet-400" />
+                    <Phone className="w-5 h-5 text-violet-600" />
                   </div>
                   <div>
                     <h3 className="font-bold text-lg">2. Connect Voice Call Number</h3>
-                    <p className="text-xs text-slate-400">Sarah Voice AI answers missed & incoming clinic calls</p>
+                    <p className="text-xs text-slate-500">Sarah Voice AI answers missed & incoming clinic calls</p>
                   </div>
                 </div>
                 <span
                   className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                     voiceStatus === "connected"
-                      ? "bg-violet-500/20 text-violet-300"
-                      : "bg-slate-800 text-slate-400"
+                      ? "bg-violet-500/20 text-violet-700"
+                      : "bg-slate-100 text-slate-500"
                   }`}
                 >
                   {voiceStatus === "connected" ? "Active" : "Paused"}
@@ -682,21 +682,21 @@ export default function App() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 font-medium">Clinic Phone / Landline Number</label>
+                <label className="text-xs text-slate-500 font-medium">Clinic Phone / Landline Number</label>
                 <input
                   value={voiceNumberInput}
                   onChange={(e) => setVoiceNumberInput(e.target.value)}
                   placeholder="+20 2 2555 0100"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs text-slate-400 font-medium">When should {clinic.secretary_name} answer calls?</label>
+                <label className="text-xs text-slate-500 font-medium">When should {clinic.secretary_name} answer calls?</label>
                 <select
                   value={forwardingMode}
                   onChange={(e) => setForwardingMode(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500"
                 >
                   <option value="always">Always (24/7 AI Receptionist)</option>
                   <option value="busy">When clinic line is busy or unanswered</option>
@@ -704,13 +704,13 @@ export default function App() {
                 </select>
               </div>
 
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
-                <p className="text-xs font-semibold text-slate-300">Call Forwarding Code (1-step setup):</p>
-                <p className="text-xs text-slate-400">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+                <p className="text-xs font-semibold text-slate-700">Call Forwarding Code (1-step setup):</p>
+                <p className="text-xs text-slate-500">
                   Dial this code from your clinic phone to forward calls to your AI Voice Secretary:
                 </p>
-                <div className="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
-                  <code className="text-sm text-violet-300 font-mono">
+                <div className="flex items-center justify-between bg-white shadow-sm border border-slate-300 rounded-lg px-3 py-2">
+                  <code className="text-sm text-violet-700 font-mono">
                     {forwardingMode === "always" ? "*21*0225550199#" : "*67*0225550199#"}
                   </code>
                   <button
@@ -719,7 +719,7 @@ export default function App() {
                       setCopiedForward(true);
                       setTimeout(() => setCopiedForward(false), 1800);
                     }}
-                    className="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-md text-slate-200 cursor-pointer"
+                    className="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-md text-slate-800 cursor-pointer"
                   >
                     {copiedForward ? "Copied!" : "Copy"}
                   </button>
@@ -738,23 +738,23 @@ export default function App() {
 
         {activeTab === "simulator" && (
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col h-[500px]">
-              <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+            <div className="lg:col-span-2 bg-white shadow-sm border border-slate-200 rounded-2xl flex flex-col h-[500px]">
+              <div className="p-4 border-b border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   {simChannel === "voice" ? (
-                    <Mic className="w-4 h-4 text-violet-400" />
+                    <Mic className="w-4 h-4 text-violet-600" />
                   ) : (
-                    <MessageSquare className="w-4 h-4 text-emerald-400" />
+                    <MessageSquare className="w-4 h-4 text-emerald-600" />
                   )}
                   <h3 className="font-semibold">
                     Live Demo — {clinic.secretary_name} ({simChannel === "voice" ? "Voice Call Mode" : "WhatsApp Mode"})
                   </h3>
                 </div>
-                <div className="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                <div className="flex gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200">
                   <button
                     onClick={() => setSimChannel("whatsapp")}
                     className={`px-3 py-1 text-xs rounded-md font-medium cursor-pointer ${
-                      simChannel === "whatsapp" ? "bg-emerald-500 text-slate-950" : "text-slate-400"
+                      simChannel === "whatsapp" ? "bg-emerald-500 text-slate-950" : "text-slate-500"
                     }`}
                   >
                     WhatsApp
@@ -762,7 +762,7 @@ export default function App() {
                   <button
                     onClick={() => setSimChannel("voice")}
                     className={`px-3 py-1 text-xs rounded-md font-medium cursor-pointer ${
-                      simChannel === "voice" ? "bg-violet-500 text-white" : "text-slate-400"
+                      simChannel === "voice" ? "bg-violet-500 text-white" : "text-slate-500"
                     }`}
                   >
                     Voice Call
@@ -777,7 +777,7 @@ export default function App() {
                       className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                         m.role === "patient"
                           ? "bg-cyan-600 text-white"
-                          : "bg-slate-800 text-slate-100 border border-slate-700"
+                          : "bg-slate-100 text-slate-900 border border-slate-300"
                       }`}
                     >
                       <div className="text-[10px] uppercase tracking-wide opacity-70 mb-1">
@@ -789,12 +789,12 @@ export default function App() {
                 ))}
               </div>
 
-              <form onSubmit={handleSimulateSend} className="p-3 border-t border-slate-800 flex gap-2">
+              <form onSubmit={handleSimulateSend} className="p-3 border-t border-slate-200 flex gap-2">
                 <input
                   value={simMessage}
                   onChange={(e) => setSimMessage(e.target.value)}
                   placeholder='Try: "I want to book an appointment today" or "Urgent chest pain"'
-                  className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                  className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
                 />
                 <button
                   type="submit"
@@ -806,26 +806,26 @@ export default function App() {
               </form>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 h-fit">
+            <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-4 space-y-4 h-fit">
               <h3 className="font-semibold text-sm">Patient Profile (Demo)</h3>
               <div className="space-y-2">
-                <label className="text-xs text-slate-400">Patient Name</label>
+                <label className="text-xs text-slate-500">Patient Name</label>
                 <input
                   value={simPatient}
                   onChange={(e) => setSimPatient(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs text-slate-400">Phone Number</label>
+                <label className="text-xs text-slate-500">Phone Number</label>
                 <input
                   value={simPhone}
                   onChange={(e) => setSimPhone(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm"
                 />
               </div>
-              <div className="pt-2 border-t border-slate-800 space-y-2">
-                <p className="text-xs text-slate-400 font-medium">Quick Test Prompts:</p>
+              <div className="pt-2 border-t border-slate-200 space-y-2">
+                <p className="text-xs text-slate-500 font-medium">Quick Test Prompts:</p>
                 {[
                   "I want to book an appointment today",
                   "Urgent shortness of breath and dizziness",
@@ -836,7 +836,7 @@ export default function App() {
                     key={prompt}
                     type="button"
                     onClick={() => setSimMessage(prompt)}
-                    className="w-full text-left text-xs bg-slate-950 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-lg text-slate-300 transition cursor-pointer"
+                    className="w-full text-left text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-lg text-slate-700 transition cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -853,26 +853,26 @@ export default function App() {
                 key={alert.id}
                 className={`rounded-2xl border p-4 flex items-start justify-between gap-4 ${
                   alert.severity === "urgent"
-                    ? "bg-rose-950/20 border-rose-500/40"
-                    : "bg-slate-900 border-slate-800"
+                    ? "bg-rose-50 border-rose-500/40"
+                    : "bg-white shadow-sm border-slate-200"
                 }`}
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     {alert.severity === "urgent" ? (
-                      <AlertTriangle className="w-4 h-4 text-rose-400" />
+                      <AlertTriangle className="w-4 h-4 text-rose-600" />
                     ) : (
-                      <Bell className="w-4 h-4 text-emerald-400" />
+                      <Bell className="w-4 h-4 text-emerald-600" />
                     )}
                     <span className="font-semibold text-sm">{alert.title}</span>
-                    <span className="text-xs text-slate-400">• {alert.created_at}</span>
+                    <span className="text-xs text-slate-500">• {alert.created_at}</span>
                   </div>
-                  <p className="text-sm text-slate-300">{alert.body}</p>
+                  <p className="text-sm text-slate-700">{alert.body}</p>
                 </div>
                 {!alert.is_read && (
                   <button
                     onClick={() => markAlertRead(alert.id)}
-                    className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-slate-200 cursor-pointer shrink-0"
+                    className="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-slate-800 cursor-pointer shrink-0"
                   >
                     Mark Read
                   </button>
@@ -883,25 +883,25 @@ export default function App() {
         )}
 
         {activeTab === "report" && (
-          <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <section className="bg-white shadow-sm border border-slate-200 rounded-2xl p-6 space-y-4">
             <h3 className="text-lg font-bold">End-of-Day Summary Report — {clinic.doctor_name}</h3>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-500">
               Automatically synced to the doctor via WhatsApp & Email every night at 10:00 PM.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-                <div className="text-xs text-slate-400">Total Patients Handled by AI</div>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <div className="text-xs text-slate-500">Total Patients Handled by AI</div>
                 <div className="text-2xl font-bold mt-1">{clinicAppointments.length}</div>
               </div>
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-                <div className="text-xs text-slate-400">Channel Breakdown</div>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <div className="text-xs text-slate-500">Channel Breakdown</div>
                 <div className="text-sm font-medium mt-2">
                   WhatsApp: {whatsappCount} • Voice Calls: {voiceCount}
                 </div>
               </div>
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4">
-                <div className="text-xs text-slate-400">Estimated Front-Desk Revenue</div>
-                <div className="text-2xl font-bold text-emerald-400 mt-1">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <div className="text-xs text-slate-500">Estimated Front-Desk Revenue</div>
+                <div className="text-2xl font-bold text-emerald-600 mt-1">
                   {estimatedRevenue.toLocaleString()} EGP
                 </div>
               </div>
@@ -910,51 +910,51 @@ export default function App() {
         )}
 
         {activeTab === "settings" && (
-          <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 max-w-2xl">
+          <section className="bg-white shadow-sm border border-slate-200 rounded-2xl p-6 space-y-4 max-w-2xl">
             <h3 className="text-lg font-bold">Tenant Clinic Settings</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Doctor Name</label>
+                <label className="text-xs text-slate-500 block mb-1">Doctor Name</label>
                 <input
                   value={clinic.doctor_name}
                   readOnly
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">AI Secretary Name</label>
+                <label className="text-xs text-slate-500 block mb-1">AI Secretary Name</label>
                 <input
                   value={clinic.secretary_name}
                   readOnly
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">WhatsApp Number</label>
+                <label className="text-xs text-slate-500 block mb-1">WhatsApp Number</label>
                 <input
                   value={clinic.whatsapp_number}
                   readOnly
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Voice AI Number</label>
+                <label className="text-xs text-slate-500 block mb-1">Voice AI Number</label>
                 <input
                   value={clinic.voice_number}
                   readOnly
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-xs text-slate-400 block mb-1">Clinic Address</label>
+                <label className="text-xs text-slate-500 block mb-1">Clinic Address</label>
                 <input
                   value={clinic.address}
                   readOnly
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
                 />
               </div>
             </div>
-            <p className="text-xs text-emerald-400">
+            <p className="text-xs text-emerald-600">
               Google OAuth login on clinicalsteps.com is preserved and ready to connect each doctor's clinic.
             </p>
           </section>
