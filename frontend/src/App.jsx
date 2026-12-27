@@ -169,6 +169,14 @@ export default function App() {
     },
   ]);
 
+  // Channel Connection state (WhatsApp & Voice Phone)
+  const [waNumberInput, setWaNumberInput] = useState("+20 100 555 0199");
+  const [waStatus, setWaStatus] = useState("waiting_qr"); // "disconnected" | "waiting_qr" | "connected"
+  const [voiceNumberInput, setVoiceNumberInput] = useState("+20 2 2555 0100");
+  const [forwardingMode, setForwardingMode] = useState("after_hours");
+  const [voiceStatus, setVoiceStatus] = useState("connected"); // "disconnected" | "connected"
+  const [copiedForward, setCopiedForward] = useState(false);
+
   const clinic = clinics.find((c) => c.id === activeClinicId) || clinics[0];
   const clinicAppointments = appointments.filter((a) => a.clinic_id === clinic.id);
   const clinicAlerts = alerts.filter((a) => a.clinic_id === clinic.id);
@@ -367,8 +375,15 @@ export default function App() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => setActiveTab("simulator")}
+              onClick={() => setActiveTab("connect")}
               className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
+            >
+              <Phone className="w-4 h-4" />
+              Connect WhatsApp & Phone
+            </button>
+            <button
+              onClick={() => setActiveTab("simulator")}
+              className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-medium px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />
               Test Live AI Secretary
@@ -431,7 +446,8 @@ export default function App() {
         <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
           {[
             { id: "overview", label: "Schedule & Appointments", icon: Calendar },
-            { id: "simulator", label: "Live AI Secretary (WhatsApp & Voice)", icon: MessageSquare },
+            { id: "connect", label: "Connect WhatsApp & Phone", icon: Phone },
+            { id: "simulator", label: "Live AI Secretary", icon: MessageSquare },
             { id: "alerts", label: `Alerts & Sync (${unreadAlerts})`, icon: Bell },
             { id: "report", label: "Daily Report", icon: BarChart3 },
             { id: "settings", label: "Clinic Settings", icon: Settings },
@@ -521,6 +537,158 @@ export default function App() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "connect" && (
+          <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* WhatsApp Connection Card */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                    <MessageSquare className="w-5 h-5 text-emerald-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg">1. Connect WhatsApp</h3>
+                    <p className="text-xs text-slate-400">Let {clinic.secretary_name} reply to patients & book slots 24/7</p>
+                  </div>
+                </div>
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    waStatus === "connected"
+                      ? "bg-emerald-500/20 text-emerald-300"
+                      : waStatus === "waiting_qr"
+                      ? "bg-amber-500/20 text-amber-300"
+                      : "bg-slate-800 text-slate-400"
+                  }`}
+                >
+                  {waStatus === "connected" ? "Connected" : waStatus === "waiting_qr" ? "Ready to Scan QR" : "Not Connected"}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs text-slate-400 font-medium">Doctor's Clinic WhatsApp Number</label>
+                <input
+                  value={waNumberInput}
+                  onChange={(e) => setWaNumberInput(e.target.value)}
+                  placeholder="+20 100 555 0199"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+                <p className="text-xs font-semibold text-slate-300">How Dr. Sayed connects in 30 seconds:</p>
+                <ol className="text-xs text-slate-400 space-y-1.5 list-decimal list-inside">
+                  <li>Open WhatsApp on your clinic phone</li>
+                  <li>Go to <span className="text-slate-200 font-medium">Settings → Linked Devices → Link a Device</span></li>
+                  <li>Scan the QR code below</li>
+                </ol>
+
+                <div className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-900/60 p-5 text-center">
+                  {waStatus === "connected" ? (
+                    <div className="space-y-2">
+                      <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
+                      <p className="text-sm font-semibold text-emerald-300">WhatsApp is Live & Syncing!</p>
+                      <p className="text-xs text-slate-400">Number: {waNumberInput}</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="w-28 h-28 mx-auto rounded-xl bg-white p-2 flex items-center justify-center">
+                        <div className="w-full h-full bg-[repeating-conic-gradient(#0f172a_0%_25%,#fff_0%_50%)] bg-[length:14px_14px] rounded-sm" />
+                      </div>
+                      <p className="text-xs text-slate-300 font-medium">Scan QR code from Linked Devices</p>
+                      <p className="text-[11px] text-slate-500">Demo preview — powered by whatsapp-worker</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setWaStatus(waStatus === "connected" ? "waiting_qr" : "connected")}
+                  className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
+                >
+                  {waStatus === "connected" ? "Disconnect / Re-scan QR" : "Mark as Connected (Demo)"}
+                </button>
+              </div>
+            </div>
+
+            {/* Voice / Call Number Connection Card */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center">
+                    <Phone className="w-5 h-5 text-violet-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg">2. Connect Voice Call Number</h3>
+                    <p className="text-xs text-slate-400">Sarah Voice AI answers missed & incoming clinic calls</p>
+                  </div>
+                </div>
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    voiceStatus === "connected"
+                      ? "bg-violet-500/20 text-violet-300"
+                      : "bg-slate-800 text-slate-400"
+                  }`}
+                >
+                  {voiceStatus === "connected" ? "Active" : "Paused"}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs text-slate-400 font-medium">Clinic Phone / Landline Number</label>
+                <input
+                  value={voiceNumberInput}
+                  onChange={(e) => setVoiceNumberInput(e.target.value)}
+                  placeholder="+20 2 2555 0100"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs text-slate-400 font-medium">When should {clinic.secretary_name} answer calls?</label>
+                <select
+                  value={forwardingMode}
+                  onChange={(e) => setForwardingMode(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                >
+                  <option value="always">Always (24/7 AI Receptionist)</option>
+                  <option value="busy">When clinic line is busy or unanswered</option>
+                  <option value="after_hours">After working hours only</option>
+                </select>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                <p className="text-xs font-semibold text-slate-300">Call Forwarding Code (1-step setup):</p>
+                <p className="text-xs text-slate-400">
+                  Dial this code from your clinic phone to forward calls to your AI Voice Secretary:
+                </p>
+                <div className="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
+                  <code className="text-sm text-violet-300 font-mono">
+                    {forwardingMode === "always" ? "*21*0225550199#" : "*67*0225550199#"}
+                  </code>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard?.writeText(forwardingMode === "always" ? "*21*0225550199#" : "*67*0225550199#");
+                      setCopiedForward(true);
+                      setTimeout(() => setCopiedForward(false), 1800);
+                    }}
+                    className="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-md text-slate-200 cursor-pointer"
+                  >
+                    {copiedForward ? "Copied!" : "Copy"}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setVoiceStatus(voiceStatus === "connected" ? "disconnected" : "connected")}
+                className="w-full bg-violet-500 hover:bg-violet-400 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
+              >
+                {voiceStatus === "connected" ? "Save & Keep Voice AI Active" : "Activate Voice AI Secretary"}
+              </button>
             </div>
           </section>
         )}
