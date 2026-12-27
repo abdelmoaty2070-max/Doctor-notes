@@ -32,7 +32,7 @@ const SEED_CLINICS = [
     working_hours: "Sat - Thu: 4:00 PM - 10:00 PM",
     whatsapp_number: "+20 100 555 0199",
     voice_number: "+20 2 2555 0100",
-    secretary_name: "Sarah",
+    secretary_name: "Clinic Assistant",
     secretary_tone: "Warm, clear, and professional",
     auto_reply_enabled: true,
     voice_ai_enabled: true,
@@ -165,7 +165,7 @@ export default function App() {
     {
       role: "ai",
       channel: "whatsapp",
-      text: "Hello! I'm Sarah, Dr. Sayed's AI secretary. I can answer clinic questions, book appointments, and alert the doctor immediately for urgent symptoms. Try sending a message below!",
+      text: "Hello! I'm Clinic Assistant, Dr. Sayed's AI secretary. I can answer clinic questions, book appointments, and alert the doctor immediately for urgent symptoms. Try sending a message below!",
     },
   ]);
 
@@ -460,7 +460,7 @@ export default function App() {
               <Phone className="w-4 h-4 text-violet-600" />
             </div>
             <div className="text-2xl font-bold mt-2">{voiceCount}</div>
-            <div className="text-xs text-violet-600 mt-1">Powered by Sarah Voice</div>
+            <div className="text-xs text-violet-600 mt-1">Clinic AI Voice Line</div>
           </div>
           <div className="bg-white shadow-sm border border-slate-200 rounded-2xl p-4">
             <div className="flex items-center justify-between text-slate-500 text-xs">
@@ -667,7 +667,7 @@ export default function App() {
                   </div>
                   <div>
                     <h3 className="font-bold text-lg">2. Connect Voice Call Number</h3>
-                    <p className="text-xs text-slate-500">Sarah Voice AI answers missed & incoming clinic calls</p>
+                    <p className="text-xs text-slate-500">Clinic Voice AI answers missed & incoming clinic calls</p>
                   </div>
                 </div>
                 <span
