@@ -479,9 +479,9 @@ def whatsapp_get_qr(email: str = "dr.sayed@clinicalsteps.com"):
         }
 
     try:
-        resp = httpx.post(
-            f"{worker_url}/session/start",
-            json={"email": email},
+        encoded_email = urllib.parse.quote(email, safe="")
+        resp = httpx.get(
+            f"{worker_url}/session/{encoded_email}/qr",
             headers={"x-worker-secret": worker_secret},
             timeout=15.0,
         )
@@ -489,7 +489,7 @@ def whatsapp_get_qr(email: str = "dr.sayed@clinicalsteps.com"):
         return {
             "ok": True,
             "status": data.get("status", "connecting"),
-            "qrDataUrl": data.get("qrDataUrl"),
+            "qrDataUrl": data.get("qrDataUrl") or data.get("qr"),
         }
     except Exception as exc:
         return {
