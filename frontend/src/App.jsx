@@ -179,9 +179,11 @@ export default function App() {
   const [voiceStatus, setVoiceStatus] = useState("connected"); // "disconnected" | "connected"
   const [copiedForward, setCopiedForward] = useState(false);
 
-  const fetchRealWhatsAppQR = async () => {
-    setWaStatus("loading");
-    setWaError("");
+  const fetchRealWhatsAppQR = async (silent = false) => {
+    if (!silent) {
+      setWaStatus("loading");
+      setWaError("");
+    }
     try {
       const email = doctorUser?.email || `${clinic.slug}@clinicalsteps.com`;
       const resp = await fetch(`/api/whatsapp/qr?email=${encodeURIComponent(email)}`);
@@ -192,16 +194,26 @@ export default function App() {
       } else if (data.ok && data.status === "connected") {
         setWaQrDataUrl(null);
         setWaStatus("connected");
-      } else {
+      } else if (!silent) {
         setWaQrDataUrl(null);
         setWaStatus("disconnected");
         setWaError(data.message || "WhatsApp worker is not running yet.");
       }
     } catch {
-      setWaStatus("disconnected");
-      setWaError("Could not reach /api/whatsapp/qr.");
+      if (!silent) {
+        setWaStatus("disconnected");
+        setWaError("Could not reach /api/whatsapp/qr.");
+      }
     }
   };
+
+  useEffect(() => {
+    fetchRealWhatsAppQR(true);
+    const id = setInterval(() => {
+      if (waStatus === "waiting_qr") fetchRealWhatsAppQR(true);
+    }, 3000);
+    return () => clearInterval(id);
+  }, [clinic.slug, waStatus]);
 
   const clinic = clinics.find((c) => c.id === activeClinicId) || clinics[0];
   const clinicAppointments = appointments.filter((a) => a.clinic_id === clinic.id);
