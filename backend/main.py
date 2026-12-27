@@ -331,33 +331,85 @@ class SimulateReplyRequest(BaseModel):
 
 @app.post("/api/secretary/simulate")
 def simulate_secretary_reply(req: SimulateReplyRequest):
-    """Smart AI secretary reply (WhatsApp or Voice) that detects intent, books appointments, and alerts the doctor."""
+    """Smart AI secretary reply (WhatsApp or Voice) that replies in the patient's language (English/NZ default, Arabic if patient writes in Arabic)."""
+    import re
+
     clinic = next((c for c in CLINICS if c["id"] == req.clinic_id), CLINICS[0])
     msg = req.message.strip()
     lower = msg.lower()
+    is_arabic = bool(re.search(r"[\u0600-\u06FF]", msg))
 
-    is_urgent = any(k in msg for k in ["طوارئ", "مستعجل", "صدر", "ضيق نفس", "نزيف", "إغماء", "سخونية شديدة", "ألم شديد"])
-    is_booking = any(k in msg for k in ["حجز", "موعد", "احجز", "كشف", "النهارده", "بكره", "الساعة"])
-    is_price = any(k in msg for k in ["سعر", "بكام", "تكلفة", "كشف بكام", "فلوس"])
-    is_address = any(k in msg for k in ["عنوان", "فين", "مكان", "لوكيشن"])
+    is_urgent = any(
+        k in lower
+        for k in ["urgent", "emergency", "chest", "breath", "bleeding", "dizzy", "severe", "pain", "طوارئ", "مستعجل", "صدر", "ضيق نفس", "نزيف"]
+    )
+    is_booking = any(
+        k in lower
+        for k in ["book", "appointment", "schedule", "visit", "today", "tomorrow", "slot", "حجز", "موعد", "احجز", "كشف"]
+    )
+    is_price = any(
+        k in lower
+        for k in ["price", "fee", "cost", "how much", "nzd", "سعر", "بكام", "تكلفة"]
+    )
+    is_address = any(
+        k in lower
+        for k in ["address", "where", "location", "directions", "hours", "عنوان", "فين", "مكان"]
+    )
 
     booked_appt = None
     alert_created = None
 
+    if is_arabic:
+        if is_urgent:
+            reply = f"أهلاً بحضرتك يا {req.patient_name}، أنا المساعد الذكي لعيادة {clinic['doctor_name']}. تم إبلاغ الدكتور فوراً وحجز أقرب أولوية طوارئ اليوم الساعة 5:30 م. لو الأعراض شديدة ياريت تتوجه لأقرب طوارئ فوراً."
+        elif is_booking:
+            reply = f"أهلاً بحضرتك في {clinic['clinic_name']}. تم تأكيد حجز موعدك مع {clinic['doctor_name']} اليوم الساعة 6:30 م."
+        elif is_price:
+            reply = f"رسوم الكشف مع {clinic['doctor_name']} هي {clinic['consultation_fee']} NZD. تحب أحجز لك موعد؟"
+        elif is_address:
+            reply = f"عنوان العيادة: {clinic['address']}. مواعيد العمل: {clinic['working_hours']}."
+        else:
+            reply = f"أهلاً بحضرتك في {clinic['clinic_name']}. أنا المساعد الذكي للعيادة، أقدر أساعدك في حجز موعد أو معرفة الرسوم والعنوان."
+    else:
+        if is_urgent:
+            reply = (
+                f"Kia ora {req.patient_name}, this is the AI Assistant for {clinic['doctor_name']}'s clinic. "
+                f"Your symptoms sound urgent — I have alerted the doctor immediately and prioritized an urgent slot for you today at 5:30 PM. "
+                f"If this is a medical emergency, please dial 111 or go to the nearest Emergency Department right away."
+            )
+        elif is_booking:
+            reply = (
+                f"Kia ora {req.patient_name}! Your appointment with {clinic['doctor_name']} is confirmed for today at 6:30 PM. "
+                f"Consultation fee: ${clinic['consultation_fee']} NZD. Location: {clinic['address']}. "
+                f"You'll receive a reminder 1 hour before your visit."
+            )
+        elif is_price:
+            reply = (
+                f"Kia ora! The consultation fee with {clinic['doctor_name']} ({clinic['specialty']}) is "
+                f"${clinic['consultation_fee']} NZD (follow-up: ${clinic['follow_up_fee']} NZD). "
+                f"Would you like me to book an appointment for you?"
+            )
+        elif is_address:
+            reply = (
+                f"{clinic['clinic_name']} is located at {clinic['address']}. "
+                f"Hours: {clinic['working_hours']}. Would you like to book a visit?"
+            )
+        else:
+            reply = (
+                f"Kia ora {req.patient_name}! I'm the AI Assistant for {clinic['clinic_name']}. "
+                f"I can help you book an appointment, check consultation fees (${clinic['consultation_fee']} NZD), "
+                f"share our location, or escalate urgent concerns directly to {clinic['doctor_name']}. How can I help you today?"
+            )
+
     if is_urgent:
-        reply = (
-            f"أهلاً بحضرتك يا {req.patient_name}، أنا {clinic['secretary_name']} سكرتيرة {clinic['doctor_name']}. "
-            f"سلامتك أولاً! واضح إن الأعراض محتاجة تقييم سريع، عشان كده بلّغت الدكتور حالاً وحجزتلك أقرب أولوية طوارئ اليوم الساعة 5:30 م. "
-            f"ولو الأعراض شديدة دلوقتي ياريت تتوجه لأقرب طوارئ فوراً."
-        )
         booked_appt = {
             "id": max((a["id"] for a in APPOINTMENTS), default=100) + 1,
             "clinic_id": clinic["id"],
             "patient_name": req.patient_name,
             "patient_phone": req.patient_phone,
             "appointment_date": TODAY,
-            "appointment_time": "17:30",
-            "visit_type": "طوارئ",
+            "appointment_time": "5:30 PM",
+            "visit_type": "Urgent",
             "complaint_summary": msg[:90],
             "channel": req.channel,
             "status": "confirmed",
@@ -367,29 +419,23 @@ def simulate_secretary_reply(req: SimulateReplyRequest):
         alert_created = {
             "id": max((a["id"] for a in ALERTS), default=0) + 1,
             "clinic_id": clinic["id"],
-            "title": "تنبيه عاجل من السكرتير الذكي",
-            "body": f"{req.patient_name} ({'مكالمة' if req.channel == 'voice' else 'واتساب'}): {msg[:100]}",
+            "title": "Urgent alert from Clinic AI Assistant",
+            "body": f"{req.patient_name} ({req.channel}): {msg[:100]}",
             "severity": "urgent",
             "channel": req.channel,
             "is_read": False,
-            "created_at": "الآن",
+            "created_at": "Just now",
         }
         ALERTS.insert(0, alert_created)
     elif is_booking:
-        reply = (
-            f"أهلاً بحضرتك في {clinic['clinic_name']}، معاك {clinic['secretary_name']}. "
-            f"تم تأكيد حجز موعدك مع {clinic['doctor_name']} اليوم الساعة 6:30 م. "
-            f"سعر الكشف {clinic['consultation_fee']} جنيه، والعنوان: {clinic['address']}. "
-            f"هبعت لحضرتك رسالة تذكير قبل الموعد بساعة إن شاء الله."
-        )
         booked_appt = {
             "id": max((a["id"] for a in APPOINTMENTS), default=100) + 1,
             "clinic_id": clinic["id"],
             "patient_name": req.patient_name,
             "patient_phone": req.patient_phone,
             "appointment_date": TODAY,
-            "appointment_time": "18:30",
-            "visit_type": "كشف جديد",
+            "appointment_time": "6:30 PM",
+            "visit_type": "New Visit",
             "complaint_summary": msg[:90],
             "channel": req.channel,
             "status": "confirmed",
@@ -399,33 +445,19 @@ def simulate_secretary_reply(req: SimulateReplyRequest):
         alert_created = {
             "id": max((a["id"] for a in ALERTS), default=0) + 1,
             "clinic_id": clinic["id"],
-            "title": "حجز جديد مؤكد",
-            "body": f"{req.patient_name} حجز الساعة 6:30 م عبر {'المكالمة الصوتية' if req.channel == 'voice' else 'واتساب'}.",
+            "title": "New confirmed booking",
+            "body": f"{req.patient_name} booked for 6:30 PM via {req.channel}.",
             "severity": "info",
             "channel": req.channel,
             "is_read": False,
-            "created_at": "الآن",
+            "created_at": "Just now",
         }
         ALERTS.insert(0, alert_created)
-    elif is_price:
-        reply = (
-            f"سعر الكشف مع {clinic['doctor_name']} ({clinic['specialty']}) هو {clinic['consultation_fee']} جنيه، "
-            f"والاستشارة {clinic['follow_up_fee']} جنيه. تحب أحجز لحضرتك موعد؟"
-        )
-    elif is_address:
-        reply = (
-            f"عنوان {clinic['clinic_name']}: {clinic['address']}. "
-            f"مواعيد العمل: {clinic['working_hours']}. تحب أأكدلك موعد؟"
-        )
-    else:
-        reply = (
-            f"أهلاً بحضرتك في {clinic['clinic_name']}، أنا {clinic['secretary_name']} مساعدة {clinic['doctor_name']}. "
-            f"أقدر أساعدك في حجز موعد، معرفة سعر الكشف ({clinic['consultation_fee']} ج)، أو عنوان العيادة. تحب تبدأ بإيه؟"
-        )
 
     return {
         "reply": reply,
         "intent": "urgent" if is_urgent else "booking" if is_booking else "price" if is_price else "address" if is_address else "inquiry",
+        "language": "ar" if is_arabic else "en-NZ",
         "booked_appointment": booked_appt,
         "alert_created": alert_created,
     }
