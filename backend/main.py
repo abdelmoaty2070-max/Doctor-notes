@@ -468,7 +468,7 @@ def whatsapp_get_qr(email: str = "dr.sayed@clinicalsteps.com"):
     """Fetch a real WhatsApp pairing QR code from the Baileys whatsapp-worker."""
     import httpx
 
-    worker_url = (os.getenv("WHATSAPP_WORKER_URL") or "").strip().rstrip("/")
+    worker_url = (os.getenv("WHATSAPP_WORKER_URL") or "http://35.255.209.249:3001").strip().rstrip("/")
     worker_secret = (os.getenv("WHATSAPP_WORKER_SECRET") or "dn_wa_secret_2026").strip()
     if not worker_url:
         return {
