@@ -171,11 +171,37 @@ export default function App() {
 
   // Channel Connection state (WhatsApp & Voice Phone)
   const [waNumberInput, setWaNumberInput] = useState("+20 100 555 0199");
-  const [waStatus, setWaStatus] = useState("waiting_qr"); // "disconnected" | "waiting_qr" | "connected"
+  const [waStatus, setWaStatus] = useState("waiting_qr"); // "disconnected" | "waiting_qr" | "connected" | "loading"
+  const [waQrDataUrl, setWaQrDataUrl] = useState(null);
+  const [waError, setWaError] = useState("");
   const [voiceNumberInput, setVoiceNumberInput] = useState("+20 2 2555 0100");
   const [forwardingMode, setForwardingMode] = useState("after_hours");
   const [voiceStatus, setVoiceStatus] = useState("connected"); // "disconnected" | "connected"
   const [copiedForward, setCopiedForward] = useState(false);
+
+  const fetchRealWhatsAppQR = async () => {
+    setWaStatus("loading");
+    setWaError("");
+    try {
+      const email = doctorUser?.email || `${clinic.slug}@clinicalsteps.com`;
+      const resp = await fetch(`/api/whatsapp/qr?email=${encodeURIComponent(email)}`);
+      const data = await resp.json();
+      if (data.ok && data.qrDataUrl) {
+        setWaQrDataUrl(data.qrDataUrl);
+        setWaStatus("waiting_qr");
+      } else if (data.ok && data.status === "connected") {
+        setWaQrDataUrl(null);
+        setWaStatus("connected");
+      } else {
+        setWaQrDataUrl(null);
+        setWaStatus("disconnected");
+        setWaError(data.message || "WhatsApp worker is not running yet.");
+      }
+    } catch {
+      setWaStatus("disconnected");
+      setWaError("Could not reach /api/whatsapp/qr.");
+    }
+  };
 
   const clinic = clinics.find((c) => c.id === activeClinicId) || clinics[0];
   const clinicAppointments = appointments.filter((a) => a.clinic_id === clinic.id);
@@ -593,13 +619,17 @@ export default function App() {
                       <p className="text-sm font-semibold text-emerald-300">WhatsApp is Live & Syncing!</p>
                       <p className="text-xs text-slate-400">Number: {waNumberInput}</p>
                     </div>
+                  ) : waQrDataUrl ? (
+                    <div className="space-y-2">
+                      <img src={waQrDataUrl} alt="Real WhatsApp QR Code" className="w-48 h-48 mx-auto rounded-xl bg-white p-2" />
+                      <p className="text-xs text-emerald-300 font-medium">Real QR Code — Scan from Linked Devices</p>
+                    </div>
                   ) : (
                     <div className="space-y-2">
-                      <div className="w-28 h-28 mx-auto rounded-xl bg-white p-2 flex items-center justify-center">
-                        <div className="w-full h-full bg-[repeating-conic-gradient(#0f172a_0%_25%,#fff_0%_50%)] bg-[length:14px_14px] rounded-sm" />
-                      </div>
-                      <p className="text-xs text-slate-300 font-medium">Scan QR code from Linked Devices</p>
-                      <p className="text-[11px] text-slate-500">Demo preview — powered by whatsapp-worker</p>
+                      <p className="text-xs text-slate-300 font-medium">
+                        {waStatus === "loading" ? "Generating real WhatsApp QR code..." : "Click below to generate a live WhatsApp QR code"}
+                      </p>
+                      {waError && <p className="text-[11px] text-amber-300">{waError}</p>}
                     </div>
                   )}
                 </div>
@@ -607,10 +637,11 @@ export default function App() {
 
               <div className="flex gap-2">
                 <button
-                  onClick={() => setWaStatus(waStatus === "connected" ? "waiting_qr" : "connected")}
-                  className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
+                  onClick={fetchRealWhatsAppQR}
+                  disabled={waStatus === "loading"}
+                  className="flex-1 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer"
                 >
-                  {waStatus === "connected" ? "Disconnect / Re-scan QR" : "Mark as Connected (Demo)"}
+                  {waStatus === "loading" ? "Connecting..." : "Generate Real WhatsApp QR"}
                 </button>
               </div>
             </div>

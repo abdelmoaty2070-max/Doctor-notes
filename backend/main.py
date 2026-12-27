@@ -462,3 +462,41 @@ def whatsapp_chat_webhook(req: WhatsAppChatRequest):
     result = simulate_secretary_reply(sim)
     return {"ok": True, "reply": result["reply"], "intent": result["intent"]}
 
+
+@app.get("/api/whatsapp/qr")
+def whatsapp_get_qr(email: str = "dr.sayed@clinicalsteps.com"):
+    """Fetch a real WhatsApp pairing QR code from the Baileys whatsapp-worker."""
+    import httpx
+
+    worker_url = (os.getenv("WHATSAPP_WORKER_URL") or "").strip().rstrip("/")
+    worker_secret = (os.getenv("WHATSAPP_WORKER_SECRET") or "dn_wa_secret_2026").strip()
+    if not worker_url:
+        return {
+            "ok": False,
+            "status": "worker_not_configured",
+            "qrDataUrl": None,
+            "message": "Set WHATSAPP_WORKER_URL in Vercel env vars to connect your live Baileys WhatsApp worker.",
+        }
+
+    try:
+        resp = httpx.post(
+            f"{worker_url}/session/start",
+            json={"email": email},
+            headers={"x-worker-secret": worker_secret},
+            timeout=15.0,
+        )
+        data = resp.json()
+        return {
+            "ok": True,
+            "status": data.get("status", "connecting"),
+            "qrDataUrl": data.get("qrDataUrl"),
+        }
+    except Exception as exc:
+        return {
+            "ok": False,
+            "status": "worker_unreachable",
+            "qrDataUrl": None,
+            "message": f"Could not reach WhatsApp worker: {exc}",
+        }
+
+
